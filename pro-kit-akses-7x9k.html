@@ -92,6 +92,63 @@
   </header>
 
   <main class="container main-shell">
+    <!-- LAYAR KUNCI 1 KODE = 1 PERANGKAT -->
+    <section id="license-gate" class="license-gate-shell" aria-label="Verifikasi Kode Akses Pro">
+      <div class="license-gate-card">
+        <span class="license-gate-badge">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Akses Khusus Pembeli (1 Kode = 1 Perangkat)
+        </span>
+        <h1>Masukkan Kode Akses SitasiCek Pro</h1>
+        <p class="license-gate-lead">
+          Masukkan kode akses unik yang dikirim ke emailmu setelah menyelesaikan pembayaran di Lynk.id. Setelah diaktifkan, kode otomatis terkunci khusus untuk perangkat ini.
+        </p>
+
+        <form id="license-form" class="license-input-row" novalidate>
+          <input
+            id="license-code-input"
+            class="license-code-input"
+            type="text"
+            placeholder="Contoh: SITA-8X4K-9M2P"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Kode Akses SitasiCek Pro"
+          />
+          <button type="submit" id="btn-verify-license" class="btn btn-primary">
+            Buka Portal Pro
+          </button>
+        </form>
+
+        <div id="license-error" class="license-error-box hidden" role="alert"></div>
+
+        <div id="license-preview-hint" class="license-preview-note">
+          <strong>Mode Pratinjau Lokal Aktif:</strong> Kamu bisa mencoba isi kode <code>DEMO-SITASICEK</code> sebelum server Google Sheets disambungkan.
+        </div>
+
+        <div class="license-help-links">
+          <a href="https://lynk.id/nicolartstd/05lgkn6mrxzj/checkout" target="_blank" rel="noopener noreferrer">
+            Belum punya kode? Dapatkan Kit Rp 29.000
+          </a>
+          <a href="index.html">Buka alat audit gratis</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="portal-protected-content" class="hidden">
+      <div id="license-active-bar" class="license-active-bar">
+        <span class="license-active-meta">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span id="license-active-label">Lisensi aktif di perangkat ini</span>
+        </span>
+        <button type="button" id="btn-license-logout" class="btn btn-secondary btn-sm">Ganti kode</button>
+      </div>
+
     <section class="opening">
       <h1>Portal Kit Lolos Sidang dan Bebas Revisi Teknis.</h1>
       <p class="lede">
@@ -164,7 +221,8 @@
           <a
             class="btn btn-primary btn-block dl-trigger"
             data-download-label="Template Skripsi Margin 4-4-3-3 (.docx)"
-            href="downloads/Template-Skripsi-Margin-4433-Siap-Pakai.docx"
+            data-dl-href="downloads/Template-Skripsi-Margin-4433-Siap-Pakai.docx"
+            href="#locked"
             download
           >
             <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -194,7 +252,8 @@
           <a
             class="btn btn-primary btn-block dl-trigger"
             data-download-label="Tracker Revisi Dosen Otomatis (.xlsx)"
-            href="downloads/Tracker-Revisi-Dosen-Otomatis.xlsx"
+            data-dl-href="downloads/Tracker-Revisi-Dosen-Otomatis.xlsx"
+            href="#locked"
             download
           >
             <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -223,7 +282,8 @@
           <a
             class="btn btn-secondary btn-block dl-trigger"
             data-download-label="Buku 50 Tanya Jawab &amp; Panduan (.pdf)"
-            href="downloads/Ebook-Kit-Lolos-Sidang-Skripsi.pdf"
+            data-dl-href="downloads/Ebook-Kit-Lolos-Sidang-Skripsi.pdf"
+            href="#locked"
             download
           >
             <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -457,6 +517,7 @@
         <div id="slide-list" class="slide-list"></div>
       </section>
     </div>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -470,7 +531,7 @@
   </footer>
 
   <!-- MOBILE BOTTOM NAVIGATION BAR -->
-  <nav class="mobile-bottom-nav" aria-label="Navigasi cepat Portal Pro">
+  <nav id="portal-mobile-nav" class="mobile-bottom-nav hidden" aria-label="Navigasi cepat Portal Pro">
     <button type="button" id="mbn-btn-downloads" class="mbn-btn">
       <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

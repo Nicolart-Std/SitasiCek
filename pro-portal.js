@@ -1,10 +1,18 @@
 (function () {
   "use strict";
 
+  const LICENSE_CONFIG = {
+    enabled: true,
+    verifyEndpoint: "https://script.google.com/macros/s/AKfycbw1evQxPjCOByDwsD8f4KUOTUhU-zwi6An3lSiIwnSB_-IuptJqsCZov7BoIw7wO9ZaeQ/exec",
+    previewDemoCode: "DEMO-SITASICEK",
+  };
+
   const PROFILE_KEY = "sitasicek_pro_profile_v1";
   const MASTERED_KEY = "sitasicek_pro_mastered_v1";
   const THEME_KEY = "sitasicek_theme_v1";
   const PGUIDE_HIDDEN_KEY = "sitasicek_pguide_hidden_v1";
+  const DEVICE_ID_KEY = "sitasicek_device_id_v1";
+  const LICENSE_CODE_KEY = "sitasicek_license_code_v1";
   const el = (id) => document.getElementById(id);
 
   const CHAT_SCENARIOS = [
@@ -530,9 +538,214 @@
     });
   }
 
+  function getOrCreateDeviceId() {
+    try {
+      const saved = localStorage.getItem(DEVICE_ID_KEY);
+      if (saved && saved.length >= 8) return saved;
+      const fresh =
+        window.crypto && typeof window.crypto.randomUUID === "function"
+          ? window.crypto.randomUUID()
+          : `DEV-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`.toUpperCase();
+      localStorage.setItem(DEVICE_ID_KEY, fresh);
+      return fresh;
+    } catch {
+      return `MEM-${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
+    }
+  }
+
+  function maskCode(code) {
+    const clean = String(code || "").trim().toUpperCase();
+    if (clean.length <= 6) return clean;
+    return `${clean.slice(0, 5)}••••${clean.slice(-4)}`;
+  }
+
+  function showLicenseError(msg) {
+    const errBox = el("license-error");
+    if (!errBox) return;
+    if (!msg) {
+      errBox.textContent = "";
+      errBox.classList.add("hidden");
+      return;
+    }
+    errBox.textContent = msg;
+    errBox.classList.remove("hidden");
+  }
+
+  function unlockPortal(code, ownerName) {
+    showLicenseError("");
+    el("license-gate").classList.add("hidden");
+    el("portal-protected-content").classList.remove("hidden");
+    el("portal-mobile-nav").classList.remove("hidden");
+
+    document.querySelectorAll(".dl-trigger").forEach((link) => {
+      const targetHref = link.getAttribute("data-dl-href");
+      if (targetHref) link.setAttribute("href", targetHref);
+    });
+
+    const lbl = el("license-active-label");
+    if (lbl) {
+      const suffix = ownerName ? ` (${ownerName})` : "";
+      lbl.textContent = `Lisensi aktif di perangkat ini: ${maskCode(code)}${suffix}`;
+    }
+
+    try {
+      localStorage.setItem(LICENSE_CODE_KEY, String(code).trim().toUpperCase());
+    } catch {
+      // Ignore
+    }
+  }
+
+  function lockPortal(clearSaved) {
+    el("portal-protected-content").classList.add("hidden");
+    el("portal-mobile-nav").classList.add("hidden");
+    el("license-gate").classList.remove("hidden");
+
+    document.querySelectorAll(".dl-trigger").forEach((link) => {
+      link.setAttribute("href", "#locked");
+    });
+
+    if (clearSaved) {
+      try {
+        localStorage.removeItem(LICENSE_CODE_KEY);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  async function verifyAccessCode(rawCode, opts) {
+    const options = opts || {};
+    const code = String(rawCode || "").trim().toUpperCase();
+    const btn = el("btn-verify-license");
+
+    if (!code) {
+      if (!options.silent) showLicenseError("Masukkan kode akses terlebih dahulu.");
+      return false;
+    }
+
+    showLicenseError("");
+    if (btn && !options.silent) {
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+    }
+
+    try {
+      // Mode Pratinjau Lokal (sebelum Web App URL Google Apps Script dipasang)
+      if (!LICENSE_CONFIG.verifyEndpoint) {
+        if (code === LICENSE_CONFIG.previewDemoCode) {
+          unlockPortal(code, "Mode Pratinjau");
+          if (!options.silent) showToast("Portal Pro terbuka (Mode Pratinjau)");
+          return true;
+        }
+        if (!options.silent) {
+          showLicenseError(
+            `Mode pratinjau aktif: gunakan kode ${LICENSE_CONFIG.previewDemoCode} untuk uji coba sebelum server Google Sheets disambungkan.`
+          );
+        }
+        return false;
+      }
+
+      const deviceId = getOrCreateDeviceId();
+      const res = await fetch(LICENSE_CONFIG.verifyEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verify", code, deviceId }),
+      });
+      const data = await res.json();
+
+      if (data && data.ok) {
+        unlockPortal(data.code || code, data.ownerName || "");
+        if (!options.silent) {
+          showToast(data.firstActivation ? "Kode diaktifkan & dikunci ke perangkat ini" : "Akses Pro aktif");
+        }
+        return true;
+      }
+
+      lockPortal(true);
+      if (!options.silent) {
+        showLicenseError((data && data.message) || "Kode akses tidak valid atau sudah dipakai di perangkat lain.");
+      }
+      return false;
+    } catch {
+      if (options.allowOfflineFallback) {
+        unlockPortal(code, "Offline");
+        return true;
+      }
+      if (!options.silent) {
+        showLicenseError("Gagal terhubung ke server verifikasi. Pastikan koneksi internet aktif lalu coba lagi.");
+      }
+      return false;
+    } finally {
+      if (btn && !options.silent) {
+        btn.disabled = false;
+        btn.textContent = "Buka Portal Pro";
+      }
+    }
+  }
+
+  function initLicenseGate() {
+    if (!LICENSE_CONFIG.enabled) {
+      unlockPortal("OPEN-ACCESS", "");
+      return;
+    }
+
+    const previewHint = el("license-preview-hint");
+    if (previewHint) {
+      previewHint.classList.toggle("hidden", Boolean(LICENSE_CONFIG.verifyEndpoint));
+    }
+
+    const inputEl = el("license-code-input");
+    const formEl = el("license-form");
+    if (formEl && inputEl) {
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        verifyAccessCode(inputEl.value, { silent: false });
+      });
+    }
+
+    el("btn-license-logout").addEventListener("click", () => {
+      lockPortal(true);
+      if (inputEl) {
+        inputEl.value = "";
+        inputEl.focus();
+      }
+      showToast("Silakan masukkan kode akses lain");
+    });
+
+    // Cek parameter URL ?kode=... dari email otomatis pembeli
+    let urlCode = "";
+    try {
+      urlCode = new URLSearchParams(window.location.search).get("kode") || "";
+    } catch {
+      urlCode = "";
+    }
+
+    if (urlCode) {
+      if (inputEl) inputEl.value = urlCode.trim().toUpperCase();
+      verifyAccessCode(urlCode, { silent: false });
+      return;
+    }
+
+    // Cek sesi tersimpan di perangkat ini
+    let savedCode = "";
+    try {
+      savedCode = localStorage.getItem(LICENSE_CODE_KEY) || "";
+    } catch {
+      savedCode = "";
+    }
+
+    if (savedCode) {
+      if (inputEl) inputEl.value = savedCode;
+      verifyAccessCode(savedCode, { silent: true, allowOfflineFallback: true });
+    } else {
+      lockPortal(false);
+    }
+  }
+
   function init() {
     initTheme();
     initPortalGuide();
+    initLicenseGate();
 
     const sel = el("chat-scenario");
     sel.innerHTML = CHAT_SCENARIOS.map(

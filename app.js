@@ -2,7 +2,7 @@
   "use strict";
 
   const SITASICEK_CONFIG = {
-    lynkUrl: "https://lynk.id/YOUR_USERNAME/produk",
+    lynkUrl: "https://lynk.id/nicolartstd/05lgkn6mrxzj/checkout",
   };
 
   const DRAFT_KEY = "sitasicek_draft_v1";
