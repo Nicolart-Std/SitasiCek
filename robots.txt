@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /pro-kit-akses-
+Disallow: /downloads/
+
+Sitemap: https://nicolart-std.github.io/SitasiCek/sitemap.xml

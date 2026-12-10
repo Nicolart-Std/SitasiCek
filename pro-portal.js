@@ -1,0 +1,724 @@
+(function () {
+  "use strict";
+
+  const PROFILE_KEY = "sitasicek_pro_profile_v1";
+  const MASTERED_KEY = "sitasicek_pro_mastered_v1";
+  const THEME_KEY = "sitasicek_theme_v1";
+  const PGUIDE_HIDDEN_KEY = "sitasicek_pguide_hidden_v1";
+  const el = (id) => document.getElementById(id);
+
+  const CHAT_SCENARIOS = [
+    {
+      id: "perdana",
+      label: "1. Perkenalan pertama setelah SK pembimbing keluar",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nMohon maaf mengganggu waktunya. Saya ${d.nama}, mahasiswa (${d.nim}).\n\nBerdasarkan pengumuman program studi, Bapak/Ibu ditetapkan sebagai Dosen Pembimbing skripsi saya dengan rencana topik "${d.bab}". Sehubungan dengan hal tersebut, saya memohon arahan mengenai prosedur dan waktu yang sekiranya berkenan bagi Bapak/Ibu untuk bimbingan perdana.\n\nTerima kasih banyak atas perhatian dan kesediaan Bapak/Ibu.`,
+    },
+    {
+      id: "kirim_draf",
+      label: "2. Mengirimkan draf Bab untuk diperiksa",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nSaya ${d.nama} (${d.nim}), mahasiswa bimbingan skripsi Bapak/Ibu.\n\nIzin mengirimkan draf ${d.bab} yang telah saya susun sesuai arahan sebelumnya. Apabila Bapak/Ibu memiliki waktu luang, saya memohon kesediaan Bapak/Ibu untuk meninjau draf tersebut serta memberikan arahan jadwal bimbingan selanjutnya.\n\nTerima kasih banyak Bapak/Ibu.`,
+    },
+    {
+      id: "kirim_revisi",
+      label: "3. Menyerahkan hasil revisi beserta daftar halaman perbaikan",
+      build: (d) =>
+        `Selamat siang ${d.dosen}.\nSaya ${d.nama} (${d.nim}).\n\nTerima kasih atas masukan bimbingan sebelumnya. Bersama pesan ini saya lampirkan file perbaikan ${d.bab}, di mana seluruh catatan Bapak/Ibu telah saya perbaiki dan saya rangkum pada tabel tracker revisi terlampir untuk memudahkan pemeriksaan.\n\nMohon arahan selanjutnya apabila masih terdapat bagian yang perlu disempurnakan. Terima kasih Bapak/Ibu.`,
+    },
+    {
+      id: "followup_7hari",
+      label: "4. Follow-up sopan jika chat belum dibalas lebih dari 7 hari",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nMohon maaf mengganggu kesibukan Bapak/Ibu. Saya ${d.nama} (${d.nim}), mahasiswa bimbingan skripsi Bapak/Ibu.\n\nIzin menindaklanjuti draf ${d.bab} yang telah saya kirimkan sebelumnya. Apabila Bapak/Ibu berkenan, saya siap menyesuaikan jadwal untuk melakukan bimbingan tatap muka maupun daring minggu ini.\n\nTerima kasih banyak atas waktu dan pengertiannya Bapak/Ibu.`,
+    },
+    {
+      id: "jadwal_ulang",
+      label: "5. Permohonan izin berhalangan hadir & jadwal ulang darurat",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nSaya ${d.nama} (${d.nim}). Mohon maaf sebesar-besarnya, terkait jadwal bimbingan ${d.bab} hari ini, saya terpaksa memohon izin belum dapat hadir dikarenakan kondisi kesehatan yang mendesak.\n\nApabila Bapak/Ibu berkenan, saya memohon izin untuk menjadwalkan ulang bimbingan sesuai keluangan waktu Bapak/Ibu. Terima kasih banyak atas kebijaksanaan Bapak/Ibu.`,
+    },
+    {
+      id: "mohon_acc",
+      label: "6. Memohon persetujuan (ACC) daftar Seminar Proposal / Sidang",
+      build: (d) =>
+        `Selamat siang ${d.dosen}.\nSaya ${d.nama} (${d.nim}).\n\nSeluruh catatan perbaikan pada ${d.bab} hingga Daftar Pustaka telah saya selesaikan sesuai arahan terakhir Bapak/Ibu. Sehubungan dengan dibukanya pendaftaran sidang periode ini, saya memohon izin menanyakan apakah naskah saya sudah dapat memperoleh persetujuan (ACC), atau masih ada bagian yang perlu saya sempurnakan terlebih dahulu.\n\nTerima kasih banyak atas bimbingan Bapak/Ibu selama ini.`,
+    },
+    {
+      id: "penguji_konfirmasi",
+      label: "7. Konfirmasi jadwal & penyerahan naskah ke Dosen Penguji",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nMohon maaf mengganggu waktunya. Saya ${d.nama} (${d.nim}).\n\nBerdasarkan jadwal resmi dari program studi, Bapak/Ibu merupakan Dosen Penguji pada sidang skripsi saya mengenai "${d.bab}". Izin menanyakan apakah Bapak/Ibu menghendaki berkas naskah skripsi diserahkan dalam bentuk cetak di ruangan Bapak/Ibu atau melalui dokumen PDF?\n\nTerima kasih banyak atas arahan Bapak/Ibu.`,
+    },
+    {
+      id: "ttd_pengesahan",
+      label: "8. Meminta tanda tangan Lembar Pengesahan pasca-sidang",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nSaya ${d.nama} (${d.nim}), mahasiswa yang telah melaksanakan sidang skripsi.\n\nSeluruh catatan revisi pasca-sidang mengenai ${d.bab} telah saya perbaiki. Apabila Bapak/Ibu telah berkenan menyetujui perbaikan tersebut, mohon arahan kapan saya dapat menemui Bapak/Ibu di kampus untuk memohon tanda tangan pada Lembar Pengesahan.\n\nTerima kasih banyak Bapak/Ibu.`,
+    },
+    {
+      id: "depan_ruangan",
+      label: "9. Konfirmasi kehadiran sebelum menemui dosen di kampus",
+      build: (d) =>
+        `Selamat siang ${d.dosen}.\nSaya ${d.nama} (${d.nim}). Menindaklanjuti jadwal bimbingan ${d.bab} hari ini, saat ini saya sudah berada di sekitar area gedung fakultas dan siap menemui Bapak/Ibu sesuai waktu yang telah ditentukan.\n\nTerima kasih Bapak/Ibu.`,
+    },
+    {
+      id: "tanya_metode",
+      label: "10. Menanyakan kepastian teknis sitasi atau metode analisis",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nSaya ${d.nama} (${d.nim}). Dalam menyusun ${d.bab}, saya memohon petunjuk singkat Bapak/Ibu agar format rujukan dan langkah analisis yang saya gunakan selaras dengan standar yang Bapak/Ibu tetapkan sebelum saya melangkah ke tahap berikutnya.\n\nTerima kasih banyak Bapak/Ibu.`,
+    },
+    {
+      id: "rekomendasi",
+      label: "11. Memohon surat rekomendasi beasiswa atau kerja setelah lulus",
+      build: (d) =>
+        `Selamat pagi ${d.dosen}.\nSemoga Bapak/Ibu senantiasa sehat. Saya ${d.nama} (${d.nim}), alumni mahasiswa bimbingan skripsi Bapak/Ibu.\n\nSaat ini saya sedang melamar program ${d.bab}. Apabila Bapak/Ibu tidak keberatan, saya memohon kesediaan Bapak/Ibu untuk memberikan rekomendasi akademik. Sebagai bahan pertimbangan, saya siap melampirkan CV dan transkrip terbaru saya.\n\nTerima kasih banyak atas dukungan Bapak/Ibu.`,
+    },
+    {
+      id: "terima_kasih",
+      label: "12. Ucapan terima kasih tulus setelah resmi lulus sidang",
+      build: (d) =>
+        `Selamat sore ${d.dosen}.\nSaya ${d.nama} (${d.nim}). Saya ingin mengucapkan terima kasih yang sebesar-besarnya atas kesabaran, ilmu, koreksi, dan bimbingan Bapak/Ibu selama penyusunan skripsi "${d.bab}" hingga saya dapat menyelesaikan sidang dengan baik. Semoga Bapak/Ibu senantiasa diberikan kesehatan dan kelancaran. Hormat saya, ${d.nama}.`,
+    },
+  ];
+
+  const QA_BANK = [
+    ["Bab 1", "Mengapa Anda mengangkat judul atau topik ini?", "Sebutkan tiga pilar berurutan: (1) fenomena nyata dan data awal di lapangan, (2) research gap atau perbedaan temuan penelitian terdahulu, serta (3) urgensi praktis bagi objek penelitian."],
+    ["Bab 1", "Apa kebaruan (novelty) skripsi Anda dibanding penelitian terdahulu?", "Tunjukkan pembeda pada konteks objek atau periode terbaru, penambahan variabel mediasi/moderasi, atau indikator pengukuran yang belum digabung pada riset rujukan."],
+    ["Bab 1", "Dari mana Anda yakin masalah ini benar-benar terjadi di lapangan?", "Rujuk langsung data pra-survei, laporan resmi instansi, atau observasi awal yang sudah dicantumkan dalam tabel Latar Belakang Bab 1."],
+    ["Bab 1", "Mengapa memilih lokasi atau objek tersebut, bukan tempat lain?", "Jelaskan alasan metodologis: karakteristik populasi paling relevan dengan variabel, fenomena masalah terukur jelas, dan akses data resmi dapat diverifikasi. Hindari alasan subjektif seperti dekat rumah."],
+    ["Bab 1", "Apa dampak nyata bila masalah dalam skripsi Anda dibiarkan?", "Hubungkan dengan konsekuensi praktis pada objek penelitian, misalnya penurunan kinerja penjualan, inefisiensi biaya, atau turunnya kepuasan pengguna."],
+    ["Bab 1", "Apakah seluruh Rumusan Masalah sudah terjawab di Kesimpulan?", "Pastikan jumlah dan urutan poin Kesimpulan di Bab 5 menjawab satu lawan satu setiap pertanyaan di Rumusan Masalah Bab 1."],
+    ["Bab 1", "Mengapa membatasi penelitian hanya pada variabel X dan Y?", "Berdasarkan pra-survei dan literatur utama, variabel tersebut merupakan faktor paling dominan dalam ruang lingkup ini, sedangkan variabel lain direkomendasikan bagi peneliti selanjutnya."],
+    ["Bab 1", "Apa manfaat praktis skripsi Anda bagi instansi yang diteliti?", "Rujuk rekomendasi operasional konkret yang diambil dari pembenahan indikator dengan skor rata-rata terendah di Bab 4."],
+    ["Bab 1", "Judul Anda terkesan terlalu luas atau sempit, bagaimana penjelasannya?", "Tunjukkan subbab Batasan Masalah di Bab 1 yang sudah mengunci subjek, periode pengamatan, dan definisi operasional variabel secara terukur."],
+    ["Bab 1", "Coba rangkum seluruh isi skripsi Anda dalam 2 menit!", "Gunakan pola 4 kalimat: Masalah utama di lapangan -> Metode dan ukuran sampel -> Angka temuan terpenting -> Saran praktis paling berdampak."],
+    ["Bab 2", "Apa Grand Theory yang Anda pakai dan siapa pencetus aslinya?", "Sebutkan nama teori induk, tokoh beserta tahun aslinya, lalu jelaskan bagaimana teori tersebut memayungi hubungan sebab-akibat antarvariabel Anda."],
+    ["Bab 2", "Mengapa memilih indikator milik Tokoh A dibanding Tokoh B?", "Karena dimensi indikator Tokoh A paling relevan dan terukur untuk karakteristik industri atau responden yang diteliti pada skripsi ini."],
+    ["Bab 2", "Mengapa masih ada referensi buku yang usianya lebih dari 10 tahun?", "Sumber tersebut merupakan buku induk pencetus asli Grand Theory (sumber primer), sedangkan jurnal empiris pendukung sudah memprioritaskan terbitan 5 tahun terakhir."],
+    ["Bab 2", "Bagaimana alur Anda merumuskan hipotesis penelitian?", "Melalui penalaran deduktif dari teori di Bab 2 yang diperkuat oleh minimal 2 sampai 3 temuan jurnal penelitian terdahulu yang relevan."],
+    ["Bab 2", "Apa perbedaan variabel mediasi (intervening) dan moderasi?", "Mediasi adalah perantara alur pengaruh (X memengaruhi M lalu M memengaruhi Y), sedangkan moderasi memperkuat atau memperlemah pengaruh langsung X terhadap Y."],
+    ["Bab 2", "Apakah seluruh jurnal di Penelitian Terdahulu sudah Anda baca?", "Kuasai empat hal inti dari setiap jurnal di tabel Penelitian Terdahulu: siapa objeknya, apa metodenya, apa hasilnya, dan apa bedanya dengan riset Anda."],
+    ["Bab 2", "Mengapa ada jurnal terdahulu yang hasilnya berlawanan dengan hipotesis Anda?", "Perbedaan temuan itulah yang menjadi research gap mengapa hubungan variabel tersebut perlu diuji kembali pada populasi dan konteks waktu saat ini."],
+    ["Bab 2", "Apa beda definisi konseptual dan definisi operasional variabel?", "Konseptual adalah pengertian teoretis menurut pakar, sedangkan operasional adalah cara konkret mengukur variabel tersebut menjadi indikator atau angka di lapangan."],
+    ["Bab 3", "Mengapa memilih metode kuantitatif (atau kualitatif)?", "Kuantitatif dipilih karena tujuan riset menguji hipotesis pengaruh terukur secara statistik pada populasi; kualitatif dipilih bila menggali proses dan makna mendalam."],
+    ["Bab 3", "Mengapa memakai rumus Slovin (atau Lemeshow) untuk menentukan sampel?", "Slovin digunakan ketika jumlah populasi target diketahui pasti (N), sedangkan Lemeshow digunakan saat jumlah populasi pasti tidak diketahui."],
+    ["Bab 3", "Mengapa memakai batas toleransi kesalahan (error) 5% atau 10%?", "Tingkat error 5% (kepercayaan 95%) adalah standar baku penelitian sosial-ekonomi, sedangkan 10% lazim dipakai pada survei lapangan dengan keterbatasan jangkauan populasi."],
+    ["Bab 3", "Teknik sampling apa yang dipakai dan apa kriteria respondennya?", "Sebutkan tekniknya (misal purposive sampling) lalu bacakan syarat inklusi responden yang tertulis di Bab 3 secara tegas."],
+    ["Bab 3", "Bagaimana menjamin responden mengisi kuesioner secara jujur dan valid?", "Melalui pertanyaan penyaring di awal kuesioner, jaminan kerahasiaan identitas responden, serta pemeriksaan kelengkapan jawaban sebelum tabulasi."],
+    ["Bab 3", "Mengapa memakai Skala Likert 1-5 (atau 1-4 tanpa pilihan Netral)?", "Skala 5 memberi ruang objektif bagi responden yang benar-benar netral; skala 4 dipakai bila peneliti ingin mencegah kecenderungan memilih titik aman di tengah."],
+    ["Bab 3", "Apa tindakan Anda jika ada butir pertanyaan yang tidak valid saat uji coba?", "Butir dengan r-hitung di bawah r-tabel diperbaiki kalimatnya atau dieliminasi sepanjang seluruh indikator variabel masih terwakili oleh butir valid lainnya."],
+    ["Bab 3", "Apa makna nilai Cronbach's Alpha di atas 0,70?", "Menunjukkan instrumen kuesioner memiliki konsistensi internal yang andal, sehingga pengukuran akan stabil bila diujikan kembali pada kondisi setara."],
+    ["Bab 3", "Pada riset kualitatif, bagaimana menguji keabsahan data?", "Melalui triangulasi sumber (lintas informan kunci), triangulasi teknik (wawancara, observasi, dokumen), serta member check kepada informan."],
+    ["Bab 3", "Pada riset kualitatif, kapan Anda berhenti menambah informan?", "Ketika telah tercapai saturasi data (data jenuh), yakni wawancara tambahan tidak lagi memunculkan informasi atau pola kategori baru."],
+    ["Bab 4", "Mengapa wajib melakukan Uji Asumsi Klasik sebelum regresi?", "Untuk memastikan model estimasi bersifat BLUE (Best Linear Unbiased Estimator) sehingga koefisien regresi tidak bias dan valid ditarik kesimpulan."],
+    ["Bab 4", "Bagaimana solusi jika uji normalitas awal tidak normal?", "Memeriksa pencilan (outlier) ekstrem yang valid secara statistik, melakukan transformasi variabel sesuai rujukan buku statistik, atau memakai metode non-parametrik/bootstrapping."],
+    ["Bab 4", "Apa arti nilai R-Square sebesar X% pada hasil Anda?", "Sebesar X% variasi perubahan pada variabel Y mampu dijelaskan oleh variabel bebas di dalam model, sedangkan sisanya (100% - X%) dipengaruhi faktor lain di luar model."],
+    ["Bab 4", "Nilai R-Square Anda tergolong rendah, apakah penelitian Anda gagal?", "Tidak gagal. Pada data survei perilaku manusia, R-Square moderat sangat lazim karena banyak faktor eksternal di lapangan; yang utama Uji F model layak dan analisisnya jujur."],
+    ["Bab 4", "Apa perbedaan fungsi Uji t dan Uji F?", "Uji t menguji signifikansi pengaruh masing-masing variabel X secara parsial terhadap Y, sedangkan Uji F menguji kelayakan model secara simultan."],
+    ["Bab 4", "Hipotesis Anda ditolak (tidak signifikan), apakah skripsi Anda salah?", "Sama sekali tidak salah selama prosedur metodologinya benar. Jelaskan kondisi nyata di lapangan mengapa faktor itu tidak berdampak pada responden Anda, lalu dukung dengan jurnal terdahulu yang sejalan."],
+    ["Bab 4", "Indikator mana yang skornya tertinggi dan terendah di Bab 4?", "Hafalkan keduanya sebelum sidang: skor tertinggi adalah kekuatan objek penelitian, sedangkan skor terendah wajib menjadi dasar kalimat Saran praktis di Bab 5."],
+    ["Bab 4", "Apa arti tanda negatif (-) pada koefisien regresi?", "Menandakan arah pengaruh berlawanan: ketika nilai variabel X naik, maka variabel Y justru turun."],
+    ["Bab 4", "Apa makna nilai signifikansi (p-value) lebih kecil dari 0,05?", "Peluang kekeliruan menolak H0 di bawah 5%, sehingga terdapat bukti statistik yang kuat bahwa pengaruh tersebut nyata, bukan faktor kebetulan sampel."],
+    ["Bab 4", "Apa isi subbab Pembahasan agar tidak sekadar mengulang angka tabel?", "Pembahasan wajib merajut tiga hal: (1) makna faktual angka di lapangan, (2) konfirmasi terhadap Grand Theory Bab 2, dan (3) posisi temuan dibanding jurnal terdahulu."],
+    ["Bab 5", "Mengapa di Kesimpulan tidak disarankan menumpuk angka statistik mentah?", "Kesimpulan bertugas menjawab Rumusan Masalah dalam pernyataan substantif yang jernih, sedangkan bukti angka rinci sudah tuntas disajikan di Bab 4."],
+    ["Bab 5", "Apa keterbatasan penelitian (limitations) dalam skripsi Anda?", "Sebutkan batasan metodologis secara objektif (misal cakupan sampel baru satu kota/sektor atau pengamatan satu titik waktu), bukan keluhan pribadi soal waktu atau biaya."],
+    ["Bab 5", "Bagaimana membuat Saran praktis yang tidak terdengar klise?", "Tunjuk langsung butir pernyataan kuesioner berskor terendah di Bab 4, lalu usulkan langkah perbaikan nyata yang bisa dieksekusi oleh pihak objek penelitian."],
+    ["Bab 5", "Apa saran spesifik bagi peneliti selanjutnya?", "Menambah variabel baru untuk memperbesar daya jelas R-Square, memperluas perbandingan objek, atau memakai pendekatan mixed methods."],
+    ["Bab 5", "Apakah Anda mengolah data sendiri? Jelaskan urutannya!", "Jelaskan runtut: tabulasi & coding data mentah di Excel -> pembersihan data -> uji validitas & reliabilitas -> uji asumsi klasik -> uji regresi & hipotesis."],
+    ["Bab 5", "Bagaimana cara mencegah teguran kutipan tidak sinkron dengan Daftar Pustaka?", "Seluruh naskah Bab 1-5 dan Daftar Pustaka diaudit silang dengan SitasiCek untuk memastikan nol kutipan terlewat dan minimal 80% referensi mutakhir."],
+    ["Bab 5", "Jika riset ini diulang, apa satu hal metodologis yang ingin Anda tingkatkan?", "Memperbesar proporsi sampel lintas segmen atau menambahkan wawancara singkat pendukung agar penjelasan kualitatif atas hasil statistik makin kaya."],
+    ["Bab 5", "Apa kontribusi teoretis dari skripsi Anda?", "Memberikan bukti empiris terbaru mengenai keberlakuan Grand Theory pada konteks perilaku konsumen atau organisasi di Indonesia saat ini."],
+    ["Bab 5", "Mengapa memilih SmartPLS dibanding SPSS (atau sebaliknya)?", "SPSS regresi/CB-SEM tepat untuk pengujian teori mapan dengan asumsi parametrik; SmartPLS tepat untuk model jalur kompleks atau ukuran sampel moderat berbasis prediksi varians."],
+    ["Bab 5", "Bagaimana penerapan etika penelitian pada responden Anda?", "Menggunakan lembar persetujuan (informed consent), partisipasi sukarela, menjaga anonimitas data pribadi, dan memakai data murni untuk riset akademik."],
+    ["Bab 5", "Apa satu temuan lapangan paling menarik di luar dugaan awal Anda?", "Siapkan satu fakta menarik dari karakteristik demografi atau pola jawaban responden yang membuktikan Anda benar-benar terjun memahami data."],
+    ["Bab 5", "Menurut Anda, nilai berapa yang pantas untuk sidang hari ini?", "Sampaikan dengan rendah hati dan percaya diri: menyerahkan penilaian objektif sepenuhnya kepada Dewan Penguji atas kerja jujur dan maksimal yang telah dilakukan, serta siap menuntaskan setiap revisi."],
+  ];
+
+  // [title, timeLabel, startSec, endSec, scriptBuilder]
+  const SLIDE_TEMPLATES = [
+    ["Slide 1: Judul, Identitas & Dosen Pembimbing", "00.00 - 00.45", 0, 45, (j) => `Selamat pagi Bapak/Ibu Ketua Sidang, Bapak/Ibu Dosen Penguji, serta Dosen Pembimbing yang saya hormati. Terima kasih atas kesempatan yang diberikan. Hari ini saya akan memaparkan hasil penelitian skripsi saya yang berjudul "${j}".`],
+    ["Slide 2: Fenomena Data & Kesenjangan Riset", "00.45 - 02.00", 45, 120, (j) => `Penelitian mengenai "${j}" ini berangkat dari data fenomena nyata di lapangan serta adanya perbedaan temuan pada penelitian terdahulu, sehingga penting untuk diuji secara empiris pada objek penelitian ini.`],
+    ["Slide 3: Rumusan Masalah & Tujuan", "02.00 - 02.45", 120, 165, () => `Berdasarkan latar belakang tersebut, fokus rumusan masalah dalam penelitian ini diringkas menjadi poin pertanyaan utama sebagaimana tampil pada layar.`],
+    ["Slide 4: Kerangka Pemikiran & Hipotesis", "02.45 - 03.45", 165, 225, () => `Berlandaskan Grand Theory yang digunakan serta dukungan jurnal 5 tahun terakhir, berikut adalah bagan kerangka pemikiran beserta hipotesis penelitian yang diajukan.`],
+    ["Slide 5: Metodologi, Populasi & Sampel", "03.45 - 04.45", 225, 285, () => `Penelitian ini menggunakan pendekatan terukur dengan penentuan sampel minimum yang representatif, serta telah melalui tahapan pengumpulan data sesuai kriteria responden.`],
+    ["Slide 6: Profil Responden & Uji Instrumen", "04.45 - 05.45", 285, 345, () => `Sebelum pengujian hipotesis, seluruh butir instrumen penelitian telah dinyatakan valid dan reliabel dengan nilai Cronbach's Alpha di atas 0,70 serta lolos uji prasyarat analisis.`],
+    ["Slide 7: Hasil Uji Hipotesis (Inti Bab 4)", "05.45 - 07.30", 345, 450, () => `Masuk pada temuan utama di Bab 4: tabel di layar merangkum nilai koefisien, nilai signifikansi, dan keputusan untuk masing-masing hipotesis beserta daya jelas R-Square model.`],
+    ["Slide 8: Pembahasan Temuan Lapangan", "07.30 - 08.30", 450, 510, () => `Temuan angka tersebut terjadi karena karakteristik nyata pada subjek penelitian yang selaras dengan landasan teori di Bab 2 serta memperkaya temuan riset terdahulu.`],
+    ["Slide 9: Kesimpulan & Saran Operasional", "08.30 - 09.30", 510, 570, () => `Sebagai kesimpulan, seluruh rumusan masalah telah terjawab. Adapun saran praktis paling prioritas difokuskan pada pembenahan indikator yang memiliki skor terendah di Bab 4.`],
+    ["Slide 10: Penutup", "09.30 - 10.00", 570, 600, () => `Demikian pemaparan ringkas hasil penelitian skripsi saya. Selanjutnya saya memohon arahan, masukan, dan pertanyaan dari Bapak serta Ibu Dewan Penguji. Terima kasih.`],
+  ];
+
+  let currentQBab = "all";
+  let qaViewMode = "list"; // "list" | "focus"
+  let focusPos = 0;
+  let focusRevealed = false;
+  let masteredSet = new Set();
+  let toastTimer = null;
+  let secondsLeft = 600;
+  let timerInterval = null;
+
+  function showToast(msg) {
+    const t = el("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getResolvedTheme() {
+    const forced = document.documentElement.dataset.theme;
+    if (forced === "dark" || forced === "light") return forced;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function syncThemeButton() {
+    const isDark = getResolvedTheme() === "dark";
+    const btn = el("btn-theme-toggle");
+    const sun = el("theme-ico-sun");
+    const moon = el("theme-ico-moon");
+    const lbl = el("theme-label");
+    if (btn) btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    if (sun) sun.classList.toggle("hidden", !isDark);
+    if (moon) moon.classList.toggle("hidden", isDark);
+    if (lbl) lbl.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+  }
+
+  function initTheme() {
+    syncThemeButton();
+    const btn = el("btn-theme-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const next = getResolvedTheme() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore
+      }
+      syncThemeButton();
+      showToast(next === "dark" ? "Mode gelap diaktifkan" : "Mode terang diaktifkan");
+    });
+  }
+
+  function updateChatCharCount() {
+    const out = el("chat-output");
+    const badge = el("chat-char-count");
+    if (out && badge) {
+      badge.textContent = `${out.value.length} karakter`;
+    }
+  }
+
+  function getActiveSlideIndex() {
+    if (secondsLeft === 600 && !timerInterval) return -1;
+    const elapsed = Math.min(599, Math.max(0, 600 - secondsLeft));
+    return SLIDE_TEMPLATES.findIndex((s) => elapsed >= s[2] && elapsed < s[3]);
+  }
+
+  function updateTimerUI() {
+    const disp = el("timer-display");
+    if (!disp) return;
+    const mins = Math.floor(secondsLeft / 60);
+    const secs = secondsLeft % 60;
+    disp.textContent = `${mins < 10 ? "0" : ""}${mins}:${secs < 10 ? "0" : ""}${secs}`;
+
+    const fill = el("timer-progress-fill");
+    if (fill) {
+      const pct = Math.round(((600 - secondsLeft) / 600) * 100);
+      fill.style.width = `${pct}%`;
+    }
+
+    const activeIdx = getActiveSlideIndex();
+    const lbl = el("timer-active-slide");
+    if (lbl) {
+      lbl.textContent =
+        activeIdx >= 0
+          ? `Sedang dibahas: Slide ${activeIdx + 1} (${SLIDE_TEMPLATES[activeIdx][1]})`
+          : "Siap mulai: Slide 1";
+    }
+    renderSlides();
+  }
+
+  function setTimerIcons(running) {
+    const playIco = el("timer-icon-play");
+    const pauseIco = el("timer-icon-pause");
+    if (playIco) playIco.classList.toggle("hidden", running);
+    if (pauseIco) pauseIco.classList.toggle("hidden", !running);
+  }
+
+  function loadSavedState() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+      if (p.nama) el("chat-nama").value = p.nama;
+      if (p.nim) el("chat-nim").value = p.nim;
+      if (p.dosen) el("chat-dosen").value = p.dosen;
+      if (p.bab) el("chat-bab").value = p.bab;
+      if (p.wa) el("chat-wa").value = p.wa;
+      if (p.judul) el("slide-judul").value = p.judul;
+    } catch {
+      // Ignore
+    }
+    try {
+      const m = JSON.parse(localStorage.getItem(MASTERED_KEY) || "[]");
+      if (Array.isArray(m)) masteredSet = new Set(m);
+    } catch {
+      // Ignore
+    }
+  }
+
+  function saveProfile() {
+    try {
+      localStorage.setItem(
+        PROFILE_KEY,
+        JSON.stringify({
+          nama: el("chat-nama").value,
+          nim: el("chat-nim").value,
+          dosen: el("chat-dosen").value,
+          bab: el("chat-bab").value,
+          wa: el("chat-wa").value,
+          judul: el("slide-judul").value,
+        })
+      );
+    } catch {
+      // Ignore
+    }
+  }
+
+  function saveMastered() {
+    try {
+      localStorage.setItem(MASTERED_KEY, JSON.stringify(Array.from(masteredSet)));
+    } catch {
+      // Ignore
+    }
+  }
+
+  function renderChat() {
+    saveProfile();
+    const d = {
+      nama: el("chat-nama").value.trim() || "[Nama Lengkap]",
+      nim: el("chat-nim").value.trim() || "NIM [Nomor NIM]",
+      dosen: el("chat-dosen").value.trim() || "Bapak/Ibu Dosen",
+      bab: el("chat-bab").value.trim() || "Bab Skripsi",
+    };
+    const selectedId = el("chat-scenario").value;
+    const found = CHAT_SCENARIOS.find((s) => s.id === selectedId) || CHAT_SCENARIOS[0];
+    el("chat-output").value = found.build(d);
+    updateChatCharCount();
+  }
+
+  function getFilteredQAs() {
+    const q = el("qa-search").value.trim().toLowerCase();
+    const list = [];
+    QA_BANK.forEach(([bab, question, answer], idx) => {
+      if (currentQBab !== "all" && bab !== currentQBab) return;
+      if (q && !question.toLowerCase().includes(q) && !answer.toLowerCase().includes(q)) return;
+      list.push({ idx, bab, question, answer });
+    });
+    return list;
+  }
+
+  function renderFocusCard(filtered) {
+    const stage = el("qa-focus-stage");
+    const listEl = el("qa-list");
+    if (qaViewMode !== "focus") {
+      stage.classList.add("hidden");
+      listEl.classList.remove("hidden");
+      return;
+    }
+
+    listEl.classList.add("hidden");
+    stage.classList.remove("hidden");
+
+    if (filtered.length === 0) {
+      el("fc-bab").textContent = "Kosong";
+      el("fc-counter").textContent = "0 / 0";
+      el("fc-question").textContent = "Tidak ada pertanyaan yang cocok dengan kata kunci pencarian.";
+      el("fc-answer-wrap").classList.add("hidden");
+      el("btn-fc-reveal").disabled = true;
+      el("btn-fc-master").disabled = true;
+      el("btn-fc-prev").disabled = true;
+      el("btn-fc-next").disabled = true;
+      return;
+    }
+
+    if (focusPos >= filtered.length) focusPos = 0;
+    if (focusPos < 0) focusPos = filtered.length - 1;
+
+    const item = filtered[focusPos];
+    const done = masteredSet.has(item.idx);
+
+    el("fc-bab").textContent = item.bab;
+    el("fc-counter").textContent = `Kartu ${focusPos + 1} / ${filtered.length}`;
+    el("fc-question").textContent = `${item.idx + 1}. ${item.question}`;
+    el("fc-answer").textContent = item.answer;
+    el("fc-answer-wrap").classList.toggle("hidden", !focusRevealed);
+
+    el("btn-fc-reveal").disabled = false;
+    el("btn-fc-reveal").textContent = focusRevealed ? "Sembunyikan Jawaban" : "Buka Jawaban";
+
+    const masterBtn = el("btn-fc-master");
+    masterBtn.disabled = false;
+    masterBtn.className = `btn btn-sm ${done ? "btn-primary" : "btn-secondary"}`;
+    masterBtn.textContent = done ? "Sudah dikuasai" : "Tandai sudah dikuasai";
+
+    el("btn-fc-prev").disabled = filtered.length <= 1;
+    el("btn-fc-next").disabled = filtered.length <= 1;
+  }
+
+  function renderQA() {
+    el("qa-progress").textContent = `${masteredSet.size} dari ${QA_BANK.length} dikuasai`;
+    const bar = el("qa-progress-bar");
+    if (bar) {
+      bar.style.width = `${Math.round((masteredSet.size / QA_BANK.length) * 100)}%`;
+    }
+
+    const filtered = getFilteredQAs();
+    renderFocusCard(filtered);
+
+    const container = el("qa-list");
+    const itemsHtml = filtered.map(({ idx, bab, question, answer }) => {
+      const done = masteredSet.has(idx);
+      const checkSvg = done
+        ? `<span class="qa-check-dot" aria-hidden="true"><svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.8-4.8 1.4 1.4z"/></svg></span>`
+        : "";
+      const chevronSvg = `<svg class="svg-ico svg-ico-sm qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+      return `
+        <details class="qa-item${done ? " qa-done" : ""}">
+          <summary>
+            <span class="qa-sum-left">${checkSvg}<span>${idx + 1}. ${escapeHtml(question)}</span></span>
+            <span class="qa-sum-right">
+              <span class="qa-bab-tag">${escapeHtml(bab)}${done ? " • Dikuasai" : ""}</span>
+              ${chevronSvg}
+            </span>
+          </summary>
+          <p class="qa-answer">${escapeHtml(answer)}</p>
+          <div class="qa-foot">
+            <button type="button" class="btn ${done ? "btn-primary" : "btn-secondary"} btn-sm btn-toggle-master" data-qidx="${idx}">
+              ${done ? "Sudah dikuasai" : "Tandai sudah dikuasai"}
+            </button>
+          </div>
+        </details>
+      `;
+    });
+
+    container.innerHTML =
+      itemsHtml.length > 0
+        ? itemsHtml.join("")
+        : `<p class="helper-note">Tidak ada pertanyaan yang cocok dengan kata kunci pencarian.</p>`;
+
+    container.querySelectorAll(".btn-toggle-master").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.qidx);
+        if (masteredSet.has(i)) masteredSet.delete(i);
+        else masteredSet.add(i);
+        saveMastered();
+        renderQA();
+      });
+    });
+  }
+
+  function renderSlides() {
+    saveProfile();
+    const judul = el("slide-judul").value.trim() || "[Judul Skripsi Lengkap Anda]";
+    const activeIdx = getActiveSlideIndex();
+
+    const listEl = el("slide-list");
+    listEl.innerHTML = SLIDE_TEMPLATES.map(([title, time, , , fn], i) => {
+      const isNow = i === activeIdx;
+      return `
+        <div class="slide-row${isNow ? " slide-active" : ""}">
+          <div class="slide-row-head">
+            <span>${escapeHtml(title)}</span>
+            <span class="slide-badges">
+              ${isNow ? `<span class="live-now-pill">Sedang dibahas</span>` : ""}
+              <span class="slide-time">Menit ${escapeHtml(time)}</span>
+            </span>
+          </div>
+          <p class="slide-talk">"${escapeHtml(fn(judul))}"</p>
+          <div class="slide-foot">
+            <button type="button" class="row-copy-btn slide-copy-btn" data-sidx="${i}">Salin slide</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".slide-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.sidx);
+        const s = SLIDE_TEMPLATES[idx];
+        if (!s) return;
+        const text = `${s[0]} (${s[1]})\n"${s[4](judul)}"`;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`Skrip Slide ${idx + 1} disalin`);
+        } catch {
+          showToast("Gagal menyalin otomatis");
+        }
+      });
+    });
+  }
+
+  function switchPortalTab(name, updateHash) {
+    if (!["chat", "flashcard", "slides"].includes(name)) name = "chat";
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.dataset.ptab === name;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-mbn-ptab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mbnPtab === name);
+    });
+    el("ptab-chat").classList.toggle("active", name === "chat");
+    el("ptab-flashcard").classList.toggle("active", name === "flashcard");
+    el("ptab-slides").classList.toggle("active", name === "slides");
+    if (updateHash) {
+      try {
+        history.replaceState(null, "", `#${name}`);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  function initPortalGuide() {
+    const body = el("portal-guide-body");
+    const toggle = el("btn-toggle-pguide");
+    if (body && toggle) {
+      const applyHidden = (hidden) => {
+        body.classList.toggle("hidden", hidden);
+        toggle.textContent = hidden ? "Tampilkan" : "Sembunyikan";
+        toggle.setAttribute("aria-expanded", hidden ? "false" : "true");
+      };
+      try {
+        applyHidden(localStorage.getItem(PGUIDE_HIDDEN_KEY) === "1");
+      } catch {
+        applyHidden(false);
+      }
+      toggle.addEventListener("click", () => {
+        const nextHidden = !body.classList.contains("hidden");
+        applyHidden(nextHidden);
+        try {
+          localStorage.setItem(PGUIDE_HIDDEN_KEY, nextHidden ? "1" : "0");
+        } catch {
+          // Ignore
+        }
+      });
+    }
+
+    const openModal = () => el("portal-guide-modal").classList.remove("hidden");
+    const closeModal = () => el("portal-guide-modal").classList.add("hidden");
+
+    el("btn-portal-guide").addEventListener("click", openModal);
+    el("btn-pguide-open").addEventListener("click", openModal);
+    el("btn-close-pguide").addEventListener("click", closeModal);
+    el("btn-pguide-ok").addEventListener("click", closeModal);
+    el("portal-guide-modal").addEventListener("click", (e) => {
+      if (e.target === el("portal-guide-modal")) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  }
+
+  function init() {
+    initTheme();
+    initPortalGuide();
+
+    const sel = el("chat-scenario");
+    sel.innerHTML = CHAT_SCENARIOS.map(
+      (s) => `<option value="${s.id}">${escapeHtml(s.label)}</option>`
+    ).join("");
+
+    loadSavedState();
+
+    const hashTab = window.location.hash.replace("#", "");
+    if (["chat", "flashcard", "slides"].includes(hashTab)) {
+      switchPortalTab(hashTab, false);
+    }
+
+    const tabBtns = [...document.querySelectorAll(".tab-btn")];
+    tabBtns.forEach((b, idx) => {
+      b.addEventListener("click", () => switchPortalTab(b.dataset.ptab, true));
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          const next = tabBtns[(idx + 1) % tabBtns.length];
+          next.focus();
+          switchPortalTab(next.dataset.ptab, true);
+        } else if (e.key === "ArrowLeft") {
+          const prev = tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
+          prev.focus();
+          switchPortalTab(prev.dataset.ptab, true);
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-mbn-ptab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        switchPortalTab(b.dataset.mbnPtab, true);
+        el("workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    el("mbn-btn-downloads").addEventListener("click", () => {
+      el("downloads-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    ["chat-nama", "chat-nim", "chat-dosen", "chat-bab", "chat-scenario", "chat-wa"].forEach((id) => {
+      el(id).addEventListener("input", renderChat);
+      el(id).addEventListener("change", renderChat);
+    });
+    el("chat-output").addEventListener("input", updateChatCharCount);
+
+    document.querySelectorAll(".dl-trigger").forEach((link) => {
+      link.addEventListener("click", () => {
+        const label = link.getAttribute("data-download-label") || "File";
+        showToast(`Mengunduh: ${label}`);
+      });
+    });
+
+    el("btn-qa-mode-list").addEventListener("click", () => {
+      qaViewMode = "list";
+      el("btn-qa-mode-list").classList.add("active");
+      el("btn-qa-mode-focus").classList.remove("active");
+      renderQA();
+    });
+
+    el("btn-qa-mode-focus").addEventListener("click", () => {
+      qaViewMode = "focus";
+      focusRevealed = false;
+      el("btn-qa-mode-focus").classList.add("active");
+      el("btn-qa-mode-list").classList.remove("active");
+      renderQA();
+    });
+
+    el("btn-fc-reveal").addEventListener("click", () => {
+      focusRevealed = !focusRevealed;
+      renderFocusCard(getFilteredQAs());
+    });
+
+    el("btn-fc-master").addEventListener("click", () => {
+      const filtered = getFilteredQAs();
+      const item = filtered[focusPos];
+      if (!item) return;
+      if (masteredSet.has(item.idx)) masteredSet.delete(item.idx);
+      else masteredSet.add(item.idx);
+      saveMastered();
+      renderQA();
+      showToast(masteredSet.has(item.idx) ? "Ditandai sudah dikuasai" : "Tanda dikuasai dibatalkan");
+    });
+
+    el("btn-fc-prev").addEventListener("click", () => {
+      const filtered = getFilteredQAs();
+      if (filtered.length <= 1) return;
+      focusPos = (focusPos - 1 + filtered.length) % filtered.length;
+      focusRevealed = false;
+      renderFocusCard(filtered);
+    });
+
+    el("btn-fc-next").addEventListener("click", () => {
+      const filtered = getFilteredQAs();
+      if (filtered.length <= 1) return;
+      focusPos = (focusPos + 1) % filtered.length;
+      focusRevealed = false;
+      renderFocusCard(filtered);
+    });
+
+    el("btn-timer-toggle").addEventListener("click", () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        setTimerIcons(false);
+      } else {
+        setTimerIcons(true);
+        if (secondsLeft === 600) updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft -= 1;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            setTimerIcons(false);
+            showToast("Waktu latihan 10 menit selesai!");
+          }
+        }, 1000);
+      }
+    });
+
+    el("btn-timer-reset").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsLeft = 600;
+      setTimerIcons(false);
+      updateTimerUI();
+      showToast("Timer direset ke 10:00");
+    });
+
+    el("btn-copy-chat").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el("chat-output").value);
+        showToast("Pesan berhasil disalin");
+      } catch {
+        showToast("Gagal menyalin otomatis");
+      }
+    });
+
+    el("btn-open-wa").addEventListener("click", () => {
+      const rawPhone = el("chat-wa").value.replace(/[^0-9]/g, "");
+      const normPhone = rawPhone.startsWith("0") ? `62${rawPhone.slice(1)}` : rawPhone;
+      const encoded = encodeURIComponent(el("chat-output").value);
+      const url = normPhone
+        ? `https://wa.me/${normPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.querySelectorAll(".qfilter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentQBab = btn.dataset.qbab;
+        focusPos = 0;
+        focusRevealed = false;
+        document.querySelectorAll(".qfilter-btn").forEach((x) => {
+          x.classList.toggle("active", x.dataset.qbab === currentQBab);
+        });
+        renderQA();
+      });
+    });
+
+    el("qa-search").addEventListener("input", () => {
+      focusPos = 0;
+      focusRevealed = false;
+      renderQA();
+    });
+    el("slide-judul").addEventListener("input", renderSlides);
+
+    el("btn-copy-slides").addEventListener("click", async () => {
+      const judul = el("slide-judul").value.trim() || "[Judul Skripsi Lengkap Anda]";
+      const fullText = SLIDE_TEMPLATES.map(
+        ([title, time, , , fn]) => `${title} (${time})\n"${fn(judul)}"`
+      ).join("\n\n");
+      try {
+        await navigator.clipboard.writeText(fullText);
+        showToast("Skrip presentasi 10 menit disalin");
+      } catch {
+        showToast("Gagal menyalin otomatis");
+      }
+    });
+
+    renderChat();
+    renderQA();
+    updateTimerUI();
+  }
+
+  init();
+})();

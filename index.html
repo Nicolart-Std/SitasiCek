@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SitasiCek: Cek Sinkronisasi Sitasi, Daftar Pustaka, dan Usia Jurnal Skripsi</title>
+  <meta
+    name="description"
+    content="Cek otomatis kutipan Bab 1 sampai 5 yang belum masuk daftar pustaka, sumber tanpa kutipan, persentase usia jurnal 5 tahun terakhir, urutan abjad, serta rumus sampel Slovin dan Lemeshow. Gratis tanpa login."
+  />
+  <meta property="og:title" content="SitasiCek: Audit Sitasi, Daftar Pustaka, dan Sampel Skripsi" />
+  <meta
+    property="og:description"
+    content="Temukan kutipan skripsi yang belum masuk daftar pustaka dan cek batas usia jurnal 5 tahun terakhir dalam hitungan detik di browser."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nicolart-std.github.io/SitasiCek/" />
+  <link rel="canonical" href="https://nicolart-std.github.io/SitasiCek/" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sitasicek_theme_v1");
+        if (t === "dark" || t === "light") {
+          document.documentElement.dataset.theme = t;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Source+Code+Pro:wght@400..600&display=swap"
+    rel="stylesheet"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke alat audit</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="#main" aria-label="Beranda SitasiCek">
+        <img class="brand-icon-img" src="assets/icon.svg" alt="" width="36" height="36" />
+        <svg class="brand-wordmark-svg" viewBox="0 0 2845 544.34" role="img" aria-label="SitasiCek">
+          <path class="wm-ink" d="M342.41 115.25c7.11,0 10.66,3.55 10.66,10.66l0 46.01c0,7.1 -3.55,10.65 -10.66,10.65l-242.64 0c-9.36,0 -15.98,2.42 -19.86,7.27 -3.87,4.84 -5.81,11.46 -5.81,19.85l0 16.47c0,18.08 8.4,27.12 25.18,27.12l181.62 0c28.1,0 49.24,7.19 63.45,21.55 14.21,14.37 21.31,34.96 21.31,61.75l0 38.75c0,23.57 -6.94,42.62 -20.83,57.15 -13.88,14.53 -35.51,21.79 -64.89,21.79l-268.32 0c-7.42,0 -11.14,-3.55 -11.14,-10.65l0 -46.01c0,-7.11 3.72,-10.66 11.14,-10.66l254.27 0c9.36,0 15.98,-2.42 19.86,-7.26 3.87,-4.84 5.81,-11.46 5.81,-19.86l0 -19.86c0,-18.08 -8.39,-27.12 -25.18,-27.12l-181.62 0c-28.1,0 -49.24,-7.18 -63.45,-21.55 -14.21,-14.37 -21.31,-34.95 -21.31,-61.75l0 -35.36c0,-23.57 6.94,-42.62 20.83,-57.15 13.88,-14.52 35.51,-21.79 64.89,-21.79l256.69 0z"/>
+          <path class="wm-ink" d="M478.02 188.38c7.11,0 10.66,3.72 10.66,11.14l0 244.1c0,7.1 -3.55,10.65 -10.66,10.65l-47.46 0c-7.1,0 -10.66,-3.55 -10.66,-10.65l0 -244.1c0,-7.42 3.56,-11.14 10.66,-11.14l47.46 0zm0 -98.31c7.11,0 10.66,3.55 10.66,10.65l0 46.01c0,7.43 -3.55,11.14 -10.66,11.14l-47.46 0c-7.43,0 -11.14,-3.71 -11.14,-11.14l0 -46.01c0,-7.1 3.71,-10.65 11.14,-10.65l47.46 0z"/>
+          <path class="wm-ink" d="M582.64 188.38l0 -63.93c0,-7.1 3.55,-10.65 10.65,-10.65l47.95 0c7.1,0 10.65,3.55 10.65,10.65l0 63.93 84.76 0c5.81,0 8.72,2.91 8.72,8.72l0 39.71c0,5.82 -2.91,8.72 -8.72,8.72l-84.76 0 0 112.36c0,13.57 2.75,23.49 8.24,29.79 5.49,6.3 16.3,9.44 32.45,9.44l46.97 0c5.82,0 8.72,2.91 8.72,8.72l0 39.72c0,5.81 -2.9,8.71 -8.72,8.71l-58.6 0c-19.37,0 -35.35,-1.77 -47.95,-5.32 -12.59,-3.56 -22.68,-9.21 -30.27,-16.96 -7.58,-7.74 -12.83,-17.75 -15.74,-30.02 -2.9,-12.27 -4.35,-26.96 -4.35,-44.08l0 -112.36 -46.02 0c-5.81,0 -8.71,-2.9 -8.71,-8.72l0 -39.71c0,-5.81 2.9,-8.72 8.71,-8.72l46.02 0z"/>
+          <path class="wm-ink" d="M1002.54 188.38c21.63,0 39.87,1.86 54.73,5.57 14.85,3.72 26.72,9.53 35.59,17.44 8.88,7.91 15.26,18.08 19.14,30.51 3.87,12.43 5.81,27.36 5.81,44.8l0 128.83c0,7.75 -0.57,14.12 -1.7,19.13 -1.13,5 -3.06,8.96 -5.81,11.86 -2.74,2.91 -6.38,4.93 -10.9,6.06 -4.52,1.13 -10.33,1.69 -17.43,1.69l-230.54 0c-14.2,0 -26.07,-1.37 -35.6,-4.11 -9.52,-2.75 -17.19,-6.86 -23,-12.35 -5.81,-5.49 -9.93,-12.6 -12.35,-21.31 -2.42,-8.72 -3.63,-19.05 -3.63,-31l0 -23.25c0,-10.01 1.21,-18.97 3.63,-26.88 2.42,-7.91 6.54,-14.61 12.35,-20.1 5.81,-5.48 13.48,-9.6 23,-12.35 9.53,-2.74 21.4,-4.11 35.6,-4.11l197.12 0 0 -9.21c0,-7.74 -0.81,-14.36 -2.42,-19.85 -1.62,-5.49 -4.36,-9.93 -8.24,-13.32 -3.87,-3.39 -9.2,-5.89 -15.98,-7.51 -6.78,-1.61 -15.5,-2.42 -26.15,-2.42l-202.45 0c-5.81,0 -8.71,-2.9 -8.71,-8.72l0 -40.68c0,-5.81 2.9,-8.72 8.71,-8.72l209.23 0zm31.96 212.62c5.17,0 8.8,-1.21 10.9,-3.63 2.1,-2.43 3.15,-6.7 3.15,-12.84l0 -42.62 -177.26 0c-10.01,0 -17.03,2.02 -21.07,6.06 -4.03,4.03 -6.05,9.92 -6.05,17.67l0 10.17c0,8.72 2.02,15.1 6.05,19.13 4.04,4.04 11.06,6.06 21.07,6.06l163.21 0z"/>
+          <path class="wm-ink" d="M1476.2 188.38c5.81,0 8.72,2.91 8.72,8.72l0 38.75c0,5.81 -2.91,8.71 -8.72,8.71l-218.42 0c-10.01,0 -16.96,1.86 -20.83,5.57 -3.87,3.72 -5.81,9.12 -5.81,16.23l0 7.26c0,6.46 1.94,11.55 5.81,15.26 3.87,3.71 10.82,5.57 20.83,5.57l163.21 0c27.12,0 46.5,5.65 58.12,16.95 11.62,11.3 17.43,27.28 17.43,47.95l0 27.12c0,10.65 -1.29,20.18 -3.87,28.57 -2.58,8.4 -6.86,15.5 -12.83,21.31 -5.98,5.82 -13.81,10.26 -23.49,13.32 -9.69,3.07 -21.64,4.6 -35.84,4.6l-247.97 0c-5.82,0 -8.72,-2.9 -8.72,-8.71l0 -38.75c0,-5.81 2.9,-8.72 8.72,-8.72l229.56 0c10.01,0 17.03,-1.77 21.07,-5.32 4.04,-3.56 6.05,-9.53 6.05,-17.92l0 -13.08c0,-6.46 -2.01,-11.46 -6.05,-15.02 -4.04,-3.55 -11.06,-5.32 -21.07,-5.32l-162.73 0c-27.12,0 -46.49,-5.57 -58.12,-16.71 -11.62,-11.14 -17.43,-27.37 -17.43,-48.68l0 -21.31c0,-10 1.29,-19.13 3.87,-27.36 2.59,-8.23 6.86,-15.26 12.84,-21.07 5.97,-5.81 13.8,-10.25 23.49,-13.32 9.68,-3.06 21.63,-4.6 35.84,-4.6l236.34 0z"/>
+          <path class="wm-ink" d="M1607.45 188.38c7.11,0 10.66,3.72 10.66,11.14l0 244.1c0,7.1 -3.55,10.65 -10.66,10.65l-47.46 0c-7.1,0 -10.65,-3.55 -10.65,-10.65l0 -244.1c0,-7.42 3.55,-11.14 10.65,-11.14l47.46 0zm0 -98.31c7.11,0 10.66,3.55 10.66,10.65l0 46.01c0,7.43 -3.55,11.14 -10.66,11.14l-47.46 0c-7.43,0 -11.14,-3.71 -11.14,-11.14l0 -46.01c0,-7.1 3.71,-10.65 11.14,-10.65l47.46 0z"/>
+          <path class="wm-ink" d="M2031.23 115.25c7.11,0 10.66,3.55 10.66,10.66l0 47.46c0,7.43 -3.55,11.14 -10.66,11.14l-215.52 0c-12.59,0 -23,1.05 -31.24,3.15 -8.23,2.09 -14.77,5.65 -19.61,10.65 -4.85,5.01 -8.32,11.71 -10.42,20.1 -2.09,8.4 -3.14,19.05 -3.14,31.97l0 68.77c0,12.91 1.05,23.65 3.14,32.21 2.1,8.55 5.57,15.33 10.42,20.34 4.84,5 11.38,8.55 19.61,10.65 8.24,2.1 18.65,3.15 31.24,3.15l215.52 0c7.11,0 10.66,3.55 10.66,10.66l0 47.46c0,7.1 -3.55,10.65 -10.66,10.65l-218.42 0c-24.54,0 -45.37,-2.26 -62.48,-6.78 -17.11,-4.52 -31.08,-11.86 -41.9,-22.03 -10.81,-10.17 -18.72,-23.41 -23.73,-39.72 -5,-16.3 -7.5,-36.08 -7.5,-59.33l0 -83.3c0,-23.25 2.5,-42.94 7.5,-59.09 5.01,-16.14 12.92,-29.3 23.73,-39.47 10.82,-10.17 24.79,-17.59 41.9,-22.28 17.11,-4.68 37.94,-7.02 62.48,-7.02l218.42 0z"/>
+          <path class="wm-ink" d="M2338.77 188.38c16.47,0 30.11,1.37 40.93,4.12 10.82,2.74 19.37,7.26 25.67,13.56 6.29,6.3 10.73,14.53 13.32,24.7 2.58,10.17 3.87,22.52 3.87,37.05l0 46.01c0,10.33 -2.26,17.52 -6.78,21.55 -4.52,4.04 -11.46,6.06 -20.82,6.06l-244.59 0 0 11.62c0,15.18 3.64,26.15 10.9,32.93 7.27,6.79 21.39,10.18 42.38,10.18l201.96 0c5.81,0 8.72,2.9 8.72,8.71l0 40.69c0,5.81 -2.91,8.71 -8.72,8.71l-208.74 0c-21.96,0 -40.28,-1.77 -54.97,-5.32 -14.69,-3.56 -26.48,-9.29 -35.36,-17.2 -8.88,-7.91 -15.25,-18.08 -19.13,-30.51 -3.87,-12.43 -5.81,-27.36 -5.81,-44.8l0 -69.74c0,-17.44 1.94,-32.37 5.81,-44.8 3.88,-12.43 10.25,-22.6 19.13,-30.51 8.88,-7.91 20.67,-13.72 35.36,-17.44 14.69,-3.71 33.01,-5.57 54.97,-5.57l141.9 0zm-188.4 109.94l196.15 0c5.49,0 8.24,-2.74 8.24,-8.23l0 -20.34c0,-10.01 -2.1,-17.11 -6.3,-21.31 -4.2,-4.2 -11.95,-6.3 -23.25,-6.3l-121.56 0c-20.99,0 -35.11,3.31 -42.38,9.93 -7.26,6.62 -10.9,17.68 -10.9,33.18l0 13.07z"/>
+          <path class="wm-ink" d="M2532.5 91.03c7.11,0 10.66,3.56 10.66,10.66l0 191.79 89.11 0c6.78,0 12.51,-0.24 17.2,-0.73 4.68,-0.48 8.79,-1.45 12.35,-2.9 3.55,-1.46 6.7,-3.47 9.44,-6.06 2.74,-2.58 5.73,-6.13 8.96,-10.65l54.24 -76.52c1.94,-2.91 3.96,-5.01 6.06,-6.3 2.1,-1.29 4.92,-1.94 8.47,-1.94l54.73 0c3.55,0 5.81,1.37 6.78,4.12 0.97,2.74 0.32,5.73 -1.94,8.96l-62.47 85.72c-9.69,13.24 -19.7,23.57 -30.03,31 13.24,7.43 24.7,17.76 34.39,31l68.77 92.99c1.94,2.58 2.34,5.24 1.21,7.99 -1.13,2.74 -3.47,4.11 -7.02,4.11l-54.25 0c-4.19,0 -7.26,-0.48 -9.2,-1.45 -1.94,-0.97 -3.87,-2.74 -5.81,-5.33l-59.09 -81.36c-5.81,-7.75 -12.02,-13.08 -18.64,-15.98 -6.62,-2.91 -16.55,-4.36 -29.79,-4.36l-93.47 0 0 97.83c0,7.1 -3.55,10.65 -10.66,10.65l-47.46 0c-7.43,0 -11.14,-3.55 -11.14,-10.65l0 -341.93c0,-7.1 3.71,-10.66 11.14,-10.66l47.46 0z"/>
+        </svg>
+      </a>
+
+      <div class="header-meta">
+        <span class="pill-badge hide-on-mobile">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          100% Lokal &amp; Aman Turnitin
+        </span>
+
+        <button type="button" id="btn-open-guide" class="header-action-btn" aria-haspopup="dialog">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Panduan</span>
+        </button>
+
+        <button type="button" id="btn-theme-toggle" class="header-action-btn" aria-label="Ubah mode terang atau gelap" aria-pressed="false">
+          <svg id="theme-ico-sun" class="svg-ico svg-ico-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="theme-ico-moon" class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span id="theme-label" class="hide-on-mobile">Mode Gelap</span>
+        </button>
+
+        <a class="header-cta hide-on-mobile" href="#pro-kit-section">
+          Kit Lolos Sidang (Rp 29.000)
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container main-shell">
+    <section class="opening">
+      <h1>Pastikan seluruh sitasi, daftar pustaka, dan usia jurnal skripsimu sinkron sebelum bimbingan.</h1>
+      <p class="lede">
+        Tempel teks Bab 1 sampai Bab 5 beserta daftar pustaka untuk mendeteksi kutipan yang terlewat, sumber tanpa kutipan, selisih tahun, urutan abjad, dan persentase kemutakhiran jurnal secara lokal di browser.
+      </p>
+
+      <!-- QUICK-START 3-STEP GUIDE STRIP -->
+      <aside id="guide-strip" class="guide-strip" aria-label="Panduan cepat cara menggunakan SitasiCek">
+        <div class="guide-strip-head">
+          <span class="guide-strip-title">
+            <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Cara Pakai dalam 3 Langkah Mudah (Aman dari Turnitin)
+          </span>
+          <div class="guide-strip-actions">
+            <button type="button" id="btn-strip-guide-modal" class="mini-link-btn">Lihat panduan lengkap</button>
+            <button type="button" id="btn-toggle-guide-strip" class="guide-strip-toggle" aria-expanded="true">Sembunyikan</button>
+          </div>
+        </div>
+        <div id="guide-strip-body" class="guide-steps">
+          <div class="guide-step-card">
+            <span class="guide-step-num">1</span>
+            <div>
+              <h3>Tempel Bab 1 sampai Bab 5</h3>
+              <p>Salin teks dari Word/Docs lalu klik tombol Tempel di kotak kiri, atau tarik file .txt langsung ke kotak.</p>
+            </div>
+          </div>
+          <div class="guide-step-card">
+            <span class="guide-step-num">2</span>
+            <div>
+              <h3>Tempel Daftar Pustaka</h3>
+              <p>Tempel seluruh daftar pustaka ke kotak kanan. Sistem otomatis mencocokkan dalam 1 detik tanpa klik simpan.</p>
+            </div>
+          </div>
+          <div class="guide-step-card">
+            <span class="guide-step-num">3</span>
+            <div>
+              <h3>Klik Kartu Hasil untuk Perbaiki</h3>
+              <p>Tap angka merah/kuning untuk langsung menyaring temuan, rapikan dapus A-Z, dan salin daftar revisi.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <nav class="tab-bar" role="tablist" aria-label="Menu alat skripsi">
+        <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-tab="audit">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+            <path d="m9 14 2 2 4-4" />
+          </svg>
+          Audit sitasi dan dapus
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="usia">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" />
+          </svg>
+          Usia jurnal dan urutan abjad
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="sampel">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <path d="M8 6h8" />
+            <path d="M8 10h2" />
+            <path d="M14 10h2" />
+            <path d="M8 14h2" />
+            <path d="M14 14h2" />
+            <path d="M8 18h8" />
+          </svg>
+          Kalkulator sampel Bab 3
+        </button>
+      </nav>
+    </section>
+
+    <!-- TAB 1: AUDIT SITASI & DAPUS -->
+    <section id="tab-audit" class="tab-panel active" role="tabpanel" aria-label="Audit sitasi dan daftar pustaka">
+      <div class="controls-bar">
+        <div class="action-cluster">
+          <button type="button" id="btn-load-sample" class="btn btn-secondary btn-sm">Muat contoh skripsi</button>
+          <button type="button" id="btn-clear-text" class="btn btn-secondary btn-sm">Kosongkan teks</button>
+          <label class="btn btn-secondary btn-sm file-btn">
+            Impor naskah .txt
+            <input id="input-txt-body" type="file" accept=".txt,text/plain" hidden />
+          </label>
+        </div>
+
+        <div class="rules-cluster">
+          <div class="inline-field">
+            <label for="cfg-year">Tahun skripsi</label>
+            <input id="cfg-year" type="number" min="2020" max="2035" value="2026" />
+          </div>
+          <div class="inline-field">
+            <label for="cfg-max-age">Batas usia</label>
+            <div class="unit-field compact-unit">
+              <input id="cfg-max-age" type="number" min="1" max="20" value="5" />
+              <span class="unit-suffix">thn</span>
+            </div>
+          </div>
+          <div class="inline-field">
+            <label for="cfg-min-pct">Syarat mutakhir</label>
+            <div class="unit-field compact-unit">
+              <input id="cfg-min-pct" type="number" min="10" max="100" step="5" value="80" />
+              <span class="unit-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+        <div id="card-body-drop" class="field-card">
+          <div class="field-head">
+            <label for="in-body">Teks isi naskah (Bab 1 sampai Bab 5)</label>
+            <span id="count-citations" class="meta-count">0 kutipan terdeteksi</span>
+          </div>
+          <textarea
+            id="in-body"
+            rows="11"
+            placeholder="Tempel seluruh isi Bab 1 sampai Bab 5 di sini (Ctrl+V), atau tarik file .txt ke kotak ini. Mendukung (Santoso, 2022), Pratama dkk. (2023), Johnson et al. (2024), hingga kutipan sekunder."
+          ></textarea>
+          <div class="editor-subbar">
+            <span id="word-count-body" class="editor-word-meta">0 kata • Bisa tarik file .txt ke kotak ini</span>
+            <button type="button" id="btn-paste-body" class="mini-link-btn">Tempel naskah</button>
+          </div>
+        </div>
+
+        <div class="field-card">
+          <div class="field-head">
+            <label for="in-bib">Daftar pustaka (satu sumber per baris)</label>
+            <span id="count-bib" class="meta-count">0 sumber terdeteksi</span>
+          </div>
+          <textarea
+            id="in-bib"
+            rows="11"
+            placeholder="Tempel seluruh isi Daftar Pustaka di sini, satu referensi per baris atau paragraf. Contoh:&#10;Santoso, B. (2022). Metodologi Penelitian Kuantitatif. Jakarta: Gramedia."
+          ></textarea>
+          <div class="editor-subbar">
+            <span id="word-count-bib" class="editor-word-meta">0 baris referensi</span>
+            <button type="button" id="btn-paste-bib" class="mini-link-btn">Tempel dapus</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-surface" aria-live="polite">
+        <div class="stat-strip four-cols">
+          <button type="button" class="stat-cell interactive active-kpi" data-kpi-filter="all" aria-label="Tampilkan semua temuan audit">
+            <span class="stat-label">Skor sinkronisasi</span>
+            <div class="stat-row-inline">
+              <span class="sync-ring-wrap" aria-hidden="true">
+                <svg class="sync-ring-svg" viewBox="0 0 44 44">
+                  <circle class="sync-ring-bg" cx="22" cy="22" r="18" />
+                  <circle id="sync-ring-fg" class="sync-ring-fg" cx="22" cy="22" r="18" />
+                </svg>
+              </span>
+              <strong id="out-sync-score" class="stat-num-xl">0%</strong>
+              <span id="out-sync-tag" class="status-tag aman">Siap cek</span>
+            </div>
+            <span class="stat-hint">Klik untuk lihat semua</span>
+          </button>
+
+          <button type="button" class="stat-cell interactive" data-kpi-filter="missing" aria-label="Saring kutipan yang belum masuk daftar pustaka">
+            <span class="stat-label">Belum masuk daftar pustaka</span>
+            <strong id="out-missing-count" class="stat-num-xl">0</strong>
+            <span class="stat-detail">Ada di teks, hilang di dapus</span>
+            <span class="stat-hint">Klik untuk saring</span>
+          </button>
+
+          <button type="button" class="stat-cell interactive" data-kpi-filter="issues" aria-label="Saring temuan selisih tahun dan perlu revisi">
+            <span class="stat-label">Selisih tahun terbit</span>
+            <strong id="out-mismatch-count" class="stat-num-xl">0</strong>
+            <span class="stat-detail">Penulis cocok, tahun berbeda</span>
+            <span class="stat-hint">Klik untuk saring</span>
+          </button>
+
+          <button type="button" class="stat-cell interactive" data-kpi-filter="uncited" aria-label="Saring sumber daftar pustaka yang tidak dikutip">
+            <span class="stat-label">Sumber tanpa kutipan</span>
+            <strong id="out-uncited-count" class="stat-num-xl">0</strong>
+            <span class="stat-detail">Ada di dapus, tidak dikutip</span>
+            <span class="stat-hint">Klik untuk saring</span>
+          </button>
+        </div>
+
+        <div id="audit-results-card" class="table-card">
+          <div class="table-toolbar">
+            <div class="filter-group" role="group" aria-label="Saring temuan audit">
+              <button type="button" class="filter-btn active" data-filter="all">Semua <span id="fcnt-all" class="pill-count">0</span></button>
+              <button type="button" class="filter-btn" data-filter="issues">Perlu revisi <span id="fcnt-issues" class="pill-count">0</span></button>
+              <button type="button" class="filter-btn" data-filter="missing">Belum di dapus <span id="fcnt-missing" class="pill-count">0</span></button>
+              <button type="button" class="filter-btn" data-filter="uncited">Tak dikutip <span id="fcnt-uncited" class="pill-count">0</span></button>
+              <button type="button" class="filter-btn" data-filter="matched">Sinkron <span id="fcnt-matched" class="pill-count">0</span></button>
+            </div>
+            <div class="table-tools-right">
+              <div class="audit-search-wrap">
+                <span class="qa-search-icon" aria-hidden="true">
+                  <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </span>
+                <input id="audit-search" class="qa-search-input" type="search" placeholder="Cari nama penulis / tahun..." aria-label="Cari penulis atau tahun di tabel audit" />
+              </div>
+              <button type="button" id="btn-copy-audit" class="btn btn-secondary btn-sm">Salin daftar revisi</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>Rincian pemeriksaan silang antara kutipan dalam naskah dan daftar pustaka</caption>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Kutipan atau sumber</th>
+                  <th class="num">Tahun</th>
+                  <th>Tindakan perbaikan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: USIA JURNAL & URUTAN ABJAD -->
+    <section id="tab-usia" class="tab-panel" role="tabpanel" aria-label="Usia jurnal dan urutan abjad">
+      <div class="summary-surface">
+        <div class="stat-strip four-cols">
+          <div class="stat-cell">
+            <span class="stat-label">Proporsi referensi mutakhir</span>
+            <div class="stat-row-inline">
+              <strong id="out-recent-pct" class="stat-num-xl">0%</strong>
+              <span id="out-age-status" class="status-tag aman">Memenuhi syarat</span>
+            </div>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Referensi mutakhir</span>
+            <strong id="out-recent-count" class="stat-num-xl">0</strong>
+            <span id="out-cutoff-label" class="stat-detail">Terbitan 2021 ke atas</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Melewati batas usia</span>
+            <strong id="out-old-count" class="stat-num-xl">0</strong>
+            <span class="stat-detail">Disarankan ganti jurnal terbaru</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Urutan abjad A sampai Z</span>
+            <strong id="out-alpha-status" class="stat-num-lg">Sudah urut</strong>
+            <span id="out-alpha-detail" class="stat-detail">0 baris salah posisi</span>
+          </div>
+        </div>
+
+        <div class="composition-block">
+          <div class="comp-head">
+            <span class="comp-title">Distribusi usia daftar pustaka</span>
+            <div class="comp-actions">
+              <button type="button" id="btn-apply-sorted-bib" class="btn btn-primary btn-sm">
+                Rapikan urutan A sampai Z otomatis
+              </button>
+              <button type="button" id="btn-copy-sorted-bib" class="btn btn-secondary btn-sm">
+                Salin dapus terurut
+              </button>
+            </div>
+          </div>
+          <div class="stacked-bar" aria-label="Proporsi usia referensi">
+            <div id="seg-recent" class="bar-seg seg-recent"></div>
+            <div id="seg-old" class="bar-seg seg-old"></div>
+            <div id="seg-nodate" class="bar-seg seg-nodate"></div>
+          </div>
+          <div class="comp-legend">
+            <span><i class="swatch seg-recent"></i>Mutakhir <strong id="leg-recent">0%</strong></span>
+            <span><i class="swatch seg-old"></i>Melewati batas usia <strong id="leg-old">0%</strong></span>
+            <span><i class="swatch seg-nodate"></i>Tanpa tahun <strong id="leg-nodate">0%</strong></span>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>Audit usia terbit, status kutipan, dan ketertiban abjad setiap baris daftar pustaka</caption>
+              <thead>
+                <tr>
+                  <th class="num">No</th>
+                  <th>Penulis dan referensi</th>
+                  <th class="num">Tahun</th>
+                  <th class="num">Usia</th>
+                  <th>Status kutipan</th>
+                  <th>Status usia dan abjad</th>
+                </tr>
+              </thead>
+              <tbody id="bib-age-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KALKULATOR SAMPEL BAB 3 -->
+    <section id="tab-sampel" class="tab-panel" role="tabpanel" aria-label="Kalkulator ukuran sampel Bab 3">
+      <div class="preset-row" role="group" aria-label="Metode perhitungan sampel">
+        <span class="preset-label">Metode rumus</span>
+        <div class="preset-list">
+          <button type="button" class="mode-btn active" data-mode="slovin">Rumus Slovin (populasi diketahui)</button>
+          <button type="button" class="mode-btn" data-mode="lemeshow">Rumus Lemeshow (populasi tidak diketahui)</button>
+        </div>
+      </div>
+
+      <div class="calc-shell">
+        <div class="calc-inputs">
+          <!-- SLOVIN -->
+          <div id="panel-slovin" class="sample-mode-panel">
+            <h2>Parameter Rumus Slovin</h2>
+            <p class="helper-note">
+              Gunakan ketika jumlah anggota populasi penelitian diketahui secara pasti, misalnya jumlah mahasiswa aktif atau pelanggan terdaftar.
+            </p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="slovin-n">Jumlah populasi (N)</label>
+                <div class="unit-field">
+                  <input id="slovin-n" type="number" min="1" step="10" value="1250" />
+                  <span class="unit-suffix">orang</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="slovin-e">Toleransi kesalahan (e)</label>
+                <select id="slovin-e">
+                  <option value="0.01">1% (0,01) sangat presisi</option>
+                  <option value="0.05" selected>5% (0,05) standar skripsi sosial</option>
+                  <option value="0.1">10% (0,10) riset eksploratif</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="quick-presets">
+              <span class="quick-presets-label">Contoh cepat:</span>
+              <button type="button" class="preset-chip" data-n="150">N = 150 (1 prodi)</button>
+              <button type="button" class="preset-chip" data-n="1250">N = 1.250 (1 fakultas)</button>
+              <button type="button" class="preset-chip" data-n="10000">N = 10.000 (1 kota)</button>
+            </div>
+          </div>
+
+          <!-- LEMESHOW -->
+          <div id="panel-lemeshow" class="sample-mode-panel hidden">
+            <h2>Parameter Rumus Lemeshow</h2>
+            <p class="helper-note">
+              Gunakan ketika ukuran populasi tidak diketahui secara pasti atau bersifat tak terhingga, misalnya konsumen suatu produk di seluruh kota.
+            </p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="lem-conf">Tingkat kepercayaan</label>
+                <select id="lem-conf">
+                  <option value="90">90% (Z = 1,645)</option>
+                  <option value="95" selected>95% (Z = 1,96)</option>
+                  <option value="99">99% (Z = 2,576)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lem-p">Estimasi proporsi (p)</label>
+                <input id="lem-p" type="number" min="0.05" max="0.95" step="0.05" value="0.5" />
+              </div>
+              <div class="field">
+                <label for="lem-d">Presisi atau batas galat (d)</label>
+                <select id="lem-d">
+                  <option value="0.05">5% (0,05)</option>
+                  <option value="0.1" selected>10% (0,10)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-output">
+          <div class="focal-readout">
+            <span class="label-text">Ukuran sampel minimal (dibulatkan ke atas)</span>
+            <div id="out-sample-size" class="focal-value">304 responden</div>
+            <div id="out-sample-raw" class="focal-sub">Hasil hitung presisi: 303,03</div>
+          </div>
+
+          <div class="formula-box">
+            <span class="label-text">Substitusi angka langkah demi langkah</span>
+            <pre id="out-sample-steps" class="mono-block"></pre>
+          </div>
+
+          <div class="narasi-box">
+            <span class="label-text">Draf paragraf Bab 3 siap tempel</span>
+            <p id="out-sample-narasi" class="narasi-text"></p>
+          </div>
+
+          <button type="button" id="btn-copy-sample" class="btn btn-primary btn-block">
+            Salin paragraf Bab 3 ke Word
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEEP EMERALD SHOWCASE BAND: PRO KIT -->
+    <section id="pro-kit-section" class="contrast-band" aria-label="Kit Lolos Sidang dan Bebas Revisi Teknis">
+      <div class="band-grid">
+        <div class="band-copy">
+          <div class="pro-band-brand">
+            <svg class="brand-wordmark-svg-pro" viewBox="0 0 4237.38 544.34" role="img" aria-label="SitasiCek PRO">
+              <path fill="#ffffff" d="M342.41 115.25c7.11,0 10.66,3.55 10.66,10.66l0 46.01c0,7.1 -3.55,10.65 -10.66,10.65l-242.64 0c-9.36,0 -15.98,2.42 -19.86,7.27 -3.87,4.84 -5.81,11.46 -5.81,19.85l0 16.47c0,18.08 8.4,27.12 25.18,27.12l181.62 0c28.1,0 49.24,7.19 63.45,21.55 14.21,14.37 21.31,34.96 21.31,61.75l0 38.75c0,23.57 -6.94,42.62 -20.83,57.15 -13.88,14.53 -35.51,21.79 -64.89,21.79l-268.32 0c-7.42,0 -11.14,-3.55 -11.14,-10.65l0 -46.01c0,-7.11 3.72,-10.66 11.14,-10.66l254.27 0c9.36,0 15.98,-2.42 19.86,-7.26 3.87,-4.84 5.81,-11.46 5.81,-19.86l0 -19.86c0,-18.08 -8.39,-27.12 -25.18,-27.12l-181.62 0c-28.1,0 -49.24,-7.18 -63.45,-21.55 -14.21,-14.37 -21.31,-34.95 -21.31,-61.75l0 -35.36c0,-23.57 6.94,-42.62 20.83,-57.15 13.88,-14.52 35.51,-21.79 64.89,-21.79l256.69 0z"/>
+              <path fill="#ffffff" d="M478.02 188.38c7.11,0 10.66,3.72 10.66,11.14l0 244.1c0,7.1 -3.55,10.65 -10.66,10.65l-47.46 0c-7.1,0 -10.66,-3.55 -10.66,-10.65l0 -244.1c0,-7.42 3.56,-11.14 10.66,-11.14l47.46 0zm0 -98.31c7.11,0 10.66,3.55 10.66,10.65l0 46.01c0,7.43 -3.55,11.14 -10.66,11.14l-47.46 0c-7.43,0 -11.14,-3.71 -11.14,-11.14l0 -46.01c0,-7.1 3.71,-10.65 11.14,-10.65l47.46 0z"/>
+              <path fill="#ffffff" d="M582.64 188.38l0 -63.93c0,-7.1 3.55,-10.65 10.65,-10.65l47.95 0c7.1,0 10.65,3.55 10.65,10.65l0 63.93 84.76 0c5.81,0 8.72,2.91 8.72,8.72l0 39.71c0,5.82 -2.91,8.72 -8.72,8.72l-84.76 0 0 112.36c0,13.57 2.75,23.49 8.24,29.79 5.49,6.3 16.3,9.44 32.45,9.44l46.97 0c5.82,0 8.72,2.91 8.72,8.72l0 39.72c0,5.81 -2.9,8.71 -8.72,8.71l-58.6 0c-19.37,0 -35.35,-1.77 -47.95,-5.32 -12.59,-3.56 -22.68,-9.21 -30.27,-16.96 -7.58,-7.74 -12.83,-17.75 -15.74,-30.02 -2.9,-12.27 -4.35,-26.96 -4.35,-44.08l0 -112.36 -46.02 0c-5.81,0 -8.71,-2.9 -8.71,-8.72l0 -39.71c0,-5.81 2.9,-8.72 8.71,-8.72l46.02 0z"/>
+              <path fill="#ffffff" d="M1002.54 188.38c21.63,0 39.87,1.86 54.73,5.57 14.85,3.72 26.72,9.53 35.59,17.44 8.88,7.91 15.26,18.08 19.14,30.51 3.87,12.43 5.81,27.36 5.81,44.8l0 128.83c0,7.75 -0.57,14.12 -1.7,19.13 -1.13,5 -3.06,8.96 -5.81,11.86 -2.74,2.91 -6.38,4.93 -10.9,6.06 -4.52,1.13 -10.33,1.69 -17.43,1.69l-230.54 0c-14.2,0 -26.07,-1.37 -35.6,-4.11 -9.52,-2.75 -17.19,-6.86 -23,-12.35 -5.81,-5.49 -9.93,-12.6 -12.35,-21.31 -2.42,-8.72 -3.63,-19.05 -3.63,-31l0 -23.25c0,-10.01 1.21,-18.97 3.63,-26.88 2.42,-7.91 6.54,-14.61 12.35,-20.1 5.81,-5.48 13.48,-9.6 23,-12.35 9.53,-2.74 21.4,-4.11 35.6,-4.11l197.12 0 0 -9.21c0,-7.74 -0.81,-14.36 -2.42,-19.85 -1.62,-5.49 -4.36,-9.93 -8.24,-13.32 -3.87,-3.39 -9.2,-5.89 -15.98,-7.51 -6.78,-1.61 -15.5,-2.42 -26.15,-2.42l-202.45 0c-5.81,0 -8.71,-2.9 -8.71,-8.72l0 -40.68c0,-5.81 2.9,-8.72 8.71,-8.72l209.23 0zm31.96 212.62c5.17,0 8.8,-1.21 10.9,-3.63 2.1,-2.43 3.15,-6.7 3.15,-12.84l0 -42.62 -177.26 0c-10.01,0 -17.03,2.02 -21.07,6.06 -4.03,4.03 -6.05,9.92 -6.05,17.67l0 10.17c0,8.72 2.02,15.1 6.05,19.13 4.04,4.04 11.06,6.06 21.07,6.06l163.21 0z"/>
+              <path fill="#ffffff" d="M1476.2 188.38c5.81,0 8.72,2.91 8.72,8.72l0 38.75c0,5.81 -2.91,8.71 -8.72,8.71l-218.42 0c-10.01,0 -16.96,1.86 -20.83,5.57 -3.87,3.72 -5.81,9.12 -5.81,16.23l0 7.26c0,6.46 1.94,11.55 5.81,15.26 3.87,3.71 10.82,5.57 20.83,5.57l163.21 0c27.12,0 46.5,5.65 58.12,16.95 11.62,11.3 17.43,27.28 17.43,47.95l0 27.12c0,10.65 -1.29,20.18 -3.87,28.57 -2.58,8.4 -6.86,15.5 -12.83,21.31 -5.98,5.82 -13.81,10.26 -23.49,13.32 -9.69,3.07 -21.64,4.6 -35.84,4.6l-247.97 0c-5.82,0 -8.72,-2.9 -8.72,-8.71l0 -38.75c0,-5.81 2.9,-8.72 8.72,-8.72l229.56 0c10.01,0 17.03,-1.77 21.07,-5.32 4.04,-3.56 6.05,-9.53 6.05,-17.92l0 -13.08c0,-6.46 -2.01,-11.46 -6.05,-15.02 -4.04,-3.55 -11.06,-5.32 -21.07,-5.32l-162.73 0c-27.12,0 -46.49,-5.57 -58.12,-16.71 -11.62,-11.14 -17.43,-27.37 -17.43,-48.68l0 -21.31c0,-10 1.29,-19.13 3.87,-27.36 2.59,-8.23 6.86,-15.26 12.84,-21.07 5.97,-5.81 13.8,-10.25 23.49,-13.32 9.68,-3.06 21.63,-4.6 35.84,-4.6l236.34 0z"/>
+              <path fill="#ffffff" d="M1607.45 188.38c7.11,0 10.66,3.72 10.66,11.14l0 244.1c0,7.1 -3.55,10.65 -10.66,10.65l-47.46 0c-7.1,0 -10.65,-3.55 -10.65,-10.65l0 -244.1c0,-7.42 3.55,-11.14 10.65,-11.14l47.46 0zm0 -98.31c7.11,0 10.66,3.55 10.66,10.65l0 46.01c0,7.43 -3.55,11.14 -10.66,11.14l-47.46 0c-7.43,0 -11.14,-3.71 -11.14,-11.14l0 -46.01c0,-7.1 3.71,-10.65 11.14,-10.65l47.46 0z"/>
+              <path fill="#ffffff" d="M2031.23 115.25c7.11,0 10.66,3.55 10.66,10.66l0 47.46c0,7.43 -3.55,11.14 -10.66,11.14l-215.52 0c-12.59,0 -23,1.05 -31.24,3.15 -8.23,2.09 -14.77,5.65 -19.61,10.65 -4.85,5.01 -8.32,11.71 -10.42,20.1 -2.09,8.4 -3.14,19.05 -3.14,31.97l0 68.77c0,12.91 1.05,23.65 3.14,32.21 2.1,8.55 5.57,15.33 10.42,20.34 4.84,5 11.38,8.55 19.61,10.65 8.24,2.1 18.65,3.15 31.24,3.15l215.52 0c7.11,0 10.66,3.55 10.66,10.66l0 47.46c0,7.1 -3.55,10.65 -10.66,10.65l-218.42 0c-24.54,0 -45.37,-2.26 -62.48,-6.78 -17.11,-4.52 -31.08,-11.86 -41.9,-22.03 -10.81,-10.17 -18.72,-23.41 -23.73,-39.72 -5,-16.3 -7.5,-36.08 -7.5,-59.33l0 -83.3c0,-23.25 2.5,-42.94 7.5,-59.09 5.01,-16.14 12.92,-29.3 23.73,-39.47 10.82,-10.17 24.79,-17.59 41.9,-22.28 17.11,-4.68 37.94,-7.02 62.48,-7.02l218.42 0z"/>
+              <path fill="#ffffff" d="M2338.77 188.38c16.47,0 30.11,1.37 40.93,4.12 10.82,2.74 19.37,7.26 25.67,13.56 6.29,6.3 10.73,14.53 13.32,24.7 2.58,10.17 3.87,22.52 3.87,37.05l0 46.01c0,10.33 -2.26,17.52 -6.78,21.55 -4.52,4.04 -11.46,6.06 -20.82,6.06l-244.59 0 0 11.62c0,15.18 3.64,26.15 10.9,32.93 7.27,6.79 21.39,10.18 42.38,10.18l201.96 0c5.81,0 8.72,2.9 8.72,8.71l0 40.69c0,5.81 -2.91,8.71 -8.72,8.71l-208.74 0c-21.96,0 -40.28,-1.77 -54.97,-5.32 -14.69,-3.56 -26.48,-9.29 -35.36,-17.2 -8.88,-7.91 -15.25,-18.08 -19.13,-30.51 -3.87,-12.43 -5.81,-27.36 -5.81,-44.8l0 -69.74c0,-17.44 1.94,-32.37 5.81,-44.8 3.88,-12.43 10.25,-22.6 19.13,-30.51 8.88,-7.91 20.67,-13.72 35.36,-17.44 14.69,-3.71 33.01,-5.57 54.97,-5.57l141.9 0zm-188.4 109.94l196.15 0c5.49,0 8.24,-2.74 8.24,-8.23l0 -20.34c0,-10.01 -2.1,-17.11 -6.3,-21.31 -4.2,-4.2 -11.95,-6.3 -23.25,-6.3l-121.56 0c-20.99,0 -35.11,3.31 -42.38,9.93 -7.26,6.62 -10.9,17.68 -10.9,33.18l0 13.07z"/>
+              <path fill="#ffffff" d="M2532.5 91.03c7.11,0 10.66,3.56 10.66,10.66l0 191.79 89.11 0c6.78,0 12.51,-0.24 17.2,-0.73 4.68,-0.48 8.79,-1.45 12.35,-2.9 3.55,-1.46 6.7,-3.47 9.44,-6.06 2.74,-2.58 5.73,-6.13 8.96,-10.65l54.24 -76.52c1.94,-2.91 3.96,-5.01 6.06,-6.3 2.1,-1.29 4.92,-1.94 8.47,-1.94l54.73 0c3.55,0 5.81,1.37 6.78,4.12 0.97,2.74 0.32,5.73 -1.94,8.96l-62.47 85.72c-9.69,13.24 -19.7,23.57 -30.03,31 13.24,7.43 24.7,17.76 34.39,31l68.77 92.99c1.94,2.58 2.34,5.24 1.21,7.99 -1.13,2.74 -3.47,4.11 -7.02,4.11l-54.25 0c-4.19,0 -7.26,-0.48 -9.2,-1.45 -1.94,-0.97 -3.87,-2.74 -5.81,-5.33l-59.09 -81.36c-5.81,-7.75 -12.02,-13.08 -18.64,-15.98 -6.62,-2.91 -16.55,-4.36 -29.79,-4.36l-93.47 0 0 97.83c0,7.1 -3.55,10.65 -10.66,10.65l-47.46 0c-7.43,0 -11.14,-3.55 -11.14,-10.65l0 -341.93c0,-7.1 3.71,-10.66 11.14,-10.66l47.46 0z"/>
+              <g>
+                <rect fill="#008c31" x="2957.7" width="1279.67" height="544.34" rx="55.22" ry="55.22"/>
+                <path fill="#ffffff" d="M3385.41 136.81c29.65,0 50.92,6.7 63.81,20.11 12.89,13.41 19.34,33.26 19.34,59.56l0 28.62c0,26.3 -6.45,46.15 -19.34,59.56 -12.89,13.4 -34.16,20.11 -63.81,20.11l-160.12 0 0 74.25c0,5.68 -2.83,8.51 -8.51,8.51l-41.76 0c-5.93,0 -8.9,-2.83 -8.9,-8.51l0 -250.61c0,-7.73 3.87,-11.6 11.6,-11.6l207.69 0zm-160.12 136.91l148.13 0c13.15,0 22.43,-2.84 27.84,-8.51 5.42,-5.67 8.13,-14.31 8.13,-25.91l0 -14.7c0,-11.6 -2.71,-20.24 -8.13,-25.91 -5.41,-5.67 -14.69,-8.51 -27.84,-8.51l-143.1 0c-3.35,0 -5.03,1.55 -5.03,4.64l0 78.9z"/>
+                <path fill="#ffffff" d="M3700.99 195.21c4.64,0 6.97,2.32 6.97,6.96l0 32.49c0,4.64 -2.33,6.96 -6.97,6.96l-102.87 0c-8.25,0 -15.08,0.71 -20.5,2.12 -5.41,1.42 -9.73,3.74 -12.95,6.97 -3.23,3.22 -5.48,7.6 -6.77,13.15 -1.29,5.54 -1.94,12.31 -1.94,20.3l0 114.86c0,5.68 -2.83,8.51 -8.51,8.51l-37.9 0c-5.93,0 -8.89,-2.83 -8.89,-8.51l0 -125.3c0,-13.93 1.55,-25.85 4.64,-35.78 3.09,-9.92 8.19,-18.05 15.28,-24.36 7.09,-6.32 16.5,-10.96 28.23,-13.92 11.73,-2.97 26.36,-4.45 43.89,-4.45l108.29 0z"/>
+                <path fill="#ffffff" d="M3936.91 195.21c17.28,0 31.84,1.48 43.7,4.45 11.86,2.96 21.34,7.6 28.43,13.92 7.09,6.31 12.18,14.44 15.28,24.36 3.09,9.93 4.64,21.85 4.64,35.78l0 55.69c0,13.92 -1.55,25.85 -4.64,35.77 -3.1,9.93 -8.19,18.05 -15.28,24.37 -7.09,6.32 -16.57,10.89 -28.43,13.73 -11.86,2.83 -26.42,4.25 -43.7,4.25l-109.45 0c-17.53,0 -32.16,-1.42 -43.89,-4.25 -11.74,-2.84 -21.15,-7.41 -28.24,-13.73 -7.09,-6.32 -12.18,-14.44 -15.27,-24.37 -3.1,-9.92 -4.65,-21.85 -4.65,-35.77l0 -55.69c0,-13.93 1.55,-25.85 4.65,-35.78 3.09,-9.92 8.18,-18.05 15.27,-24.36 7.09,-6.32 16.5,-10.96 28.24,-13.92 11.73,-2.97 26.36,-4.45 43.89,-4.45l109.45 0zm-146.19 124.53c0,8.25 0.64,15.08 1.93,20.5 1.29,5.41 3.55,9.73 6.77,12.95 3.22,3.23 7.54,5.55 12.96,6.97 5.41,1.41 12.24,2.12 20.5,2.12l98.62 0c8.5,0 15.47,-0.71 20.88,-2.12 5.42,-1.42 9.73,-3.74 12.96,-6.97 3.22,-3.22 5.48,-7.54 6.76,-12.95 1.29,-5.42 1.94,-12.25 1.94,-20.5l0 -36.74c0,-7.99 -0.65,-14.7 -1.94,-20.11 -1.28,-5.42 -3.54,-9.8 -6.76,-13.15 -3.23,-3.35 -7.54,-5.67 -12.96,-6.96 -5.41,-1.29 -12.38,-1.94 -20.88,-1.94l-98.62 0c-8.26,0 -15.09,0.65 -20.5,1.94 -5.42,1.29 -9.74,3.61 -12.96,6.96 -3.22,3.35 -5.48,7.73 -6.77,13.15 -1.29,5.41 -1.93,12.12 -1.93,20.11l0 36.74z"/>
+              </g>
+            </svg>
+          </div>
+          <h2>Kit Lolos Sidang dan Bebas Revisi Teknis</h2>
+          <p class="band-lead">
+            Paket panduan praktis dan file siap pakai agar kamu tidak habis waktu mengurus format Word yang berantakan atau gugup menjawab cecaran dosen penguji saat sidang.
+          </p>
+          <dl class="kit-list">
+            <div>
+              <dt>Template Skripsi Microsoft Word (.docx)</dt>
+              <dd>Sudah diatur kertas A4, margin 4-4-3-3 cm, Heading Bab 1 sampai 5, serta nomor halaman Romawi dan Angka otomatis.</dd>
+            </div>
+            <div>
+              <dt>Tracker Revisi Dosen Excel (.xlsx)</dt>
+              <dd>Tabel bimbingan siap pakai dengan rumus otomatis menghitung progres revisi dan kesiapan ACC di Excel atau Google Sheets.</dd>
+            </div>
+            <div>
+              <dt>E-Book PDF &amp; Mode Kartu Fokus 50 Q&amp;A</dt>
+              <dd>Buku PDF siap baca di HP ditambah latihan interaktif 50 pertanyaan dosen penguji beserta kerangka jawaban aman.</dd>
+            </div>
+            <div>
+              <dt>Generator Chat WA Dosen &amp; Timer 10 Menit</dt>
+              <dd>Tinggal ketik nama dan pilih situasi bimbingan di layar HP, plus timer latihan presentasi tersinkron tanpa ekstrak file ZIP.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="band-action">
+          <div class="price-row">
+            <span class="price-label">Sekali bayar • Tanpa ekstrak ZIP</span>
+            <strong class="price-amount">Rp 29.000</strong>
+            <span class="price-compare">Harga normal Rp 79.000</span>
+          </div>
+          <button type="button" id="btn-beli-kit" class="btn btn-inverted btn-block">
+            Dapatkan Kit via QRIS atau e-wallet
+          </button>
+          <p class="band-note">PDF Akses Instan dan Portal Pembeli HP langsung terbuka setelah pembayaran QRIS, GoPay, DANA, OVO, atau bank via Lynk.id.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" aria-label="Pertanyaan umum mahasiswa">
+      <h2>Pertanyaan umum seputar pemeriksaan skripsi</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Apakah naskah skripsi saya aman dan tidak tersimpan di internet?</h3>
+          <p>Aman sepenuhnya. Seluruh teks yang kamu tempel hanya diproses di dalam memori browser perangkatmu sendiri dan tidak pernah diunggah ke server mana pun, sehingga aman dari risiko terindeks Turnitin.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Format sitasi apa saja yang dikenali oleh SitasiCek?</h3>
+          <p>SitasiCek mengenali gaya APA dan Harvard yang umum di kampus Indonesia, termasuk kutipan dalam kurung seperti (Santoso, 2022), kutipan naratif seperti Pratama dkk. (2023) atau Johnson et al. (2024), lembaga seperti (BPS, 2024), serta kutipan sekunder (Kotler, 2018 dalam Santoso, 2022).</p>
+        </div>
+        <div class="faq-item">
+          <h3>Bagaimana cara menempel naskah dari Microsoft Word atau Google Docs?</h3>
+          <p>Buka dokumen skripsimu, salin teks Bab 1 sampai Bab 5 lalu klik tombol "Tempel naskah". Selanjutnya salin bagian Daftar Pustaka dan klik "Tempel dapus". Laporan audit langsung muncul seketika.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Mengapa dosen sering mewajibkan 80% referensi 5 tahun terakhir?</h3>
+          <p>Sebagian besar pedoman karya ilmiah perguruan tinggi mensyaratkan sumber jurnal primer berasal dari 5 tahun terakhir agar landasan teori dan temuan empiris masih relevan, sedangkan buku teks teori klasik biasanya diberi kelonggaran lebih panjang.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="assets/icon.svg" alt="" width="20" height="20" style="border-radius:4px;" />
+        SitasiCek
+      </span>
+      <span>Diproses 100% lokal di browser dan aman dari Turnitin</span>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi cepat ponsel">
+    <button type="button" class="mbn-btn active" data-mbn-tab="audit">
+      <span id="mbn-issue-badge" class="mbn-badge hidden">0</span>
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+        <rect x="9" y="3" width="6" height="4" rx="1" />
+        <path d="m9 14 2 2 4-4" />
+      </svg>
+      <span>Audit</span>
+    </button>
+    <button type="button" class="mbn-btn" data-mbn-tab="usia">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 3" />
+      </svg>
+      <span>Usia &amp; A-Z</span>
+    </button>
+    <button type="button" class="mbn-btn" data-mbn-tab="sampel">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <path d="M8 6h8" />
+        <path d="M8 10h2M14 10h2M8 14h2M14 14h2" />
+      </svg>
+      <span>Sampel</span>
+    </button>
+    <button type="button" id="mbn-btn-guide" class="mbn-btn">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <span>Panduan</span>
+    </button>
+  </nav>
+
+  <!-- INTERACTIVE USER GUIDE MODAL -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-card guide-modal-card">
+      <div class="modal-head">
+        <h3 id="guide-modal-title">Panduan Menggunakan SitasiCek</h3>
+        <button type="button" id="btn-close-guide" class="btn btn-secondary btn-sm">Tutup</button>
+      </div>
+
+      <div class="guide-tabs" role="tablist" aria-label="Kategori panduan">
+        <button type="button" class="guide-tab-btn active" data-gtab="g-audit">1. Audit Sitasi</button>
+        <button type="button" class="guide-tab-btn" data-gtab="g-usia">2. Usia Jurnal &amp; A-Z</button>
+        <button type="button" class="guide-tab-btn" data-gtab="g-sampel">3. Rumus Sampel</button>
+        <button type="button" class="guide-tab-btn" data-gtab="g-aman">4. Privasi Turnitin</button>
+      </div>
+
+      <div id="g-audit" class="guide-pane active">
+        <ol class="guide-ol">
+          <li><strong>Salin Naskah Bab 1 sampai Bab 5</strong> dari Microsoft Word atau Google Docs, lalu klik tombol <strong>Tempel naskah</strong> (atau impor langsung file <code>.txt</code>).</li>
+          <li><strong>Salin Daftar Pustaka</strong> lalu klik <strong>Tempel dapus</strong> di kotak sebelah kanan. Pastikan setiap sumber terpisah oleh baris baru.</li>
+          <li><strong>Klik Kartu Angka</strong> di bagian hasil untuk langsung menyaring kutipan yang belum masuk Daftar Pustaka, selisih tahun, atau sumber yang tidak pernah dikutip.</li>
+          <li>Klik <strong>Salin daftar revisi</strong> atau tombol <strong>Salin</strong> di sebelah temuan untuk mencatat perbaikan skripsimu.</li>
+        </ol>
+        <div class="guide-callout">
+          <strong>Tips:</strong> Kamu juga bisa langsung mengklik tombol di bawah untuk menguji cara kerja alat dengan contoh naskah skripsi bawaan.
+        </div>
+      </div>
+
+      <div id="g-usia" class="guide-pane">
+        <ol class="guide-ol">
+          <li>Atur <strong>Tahun skripsi</strong> dan <strong>Batas usia</strong> (umumnya 5 tahun terakhir dengan syarat minimal 80% referensi mutakhir) di bagian atas.</li>
+          <li>Buka tab <strong>Usia jurnal dan urutan abjad</strong> untuk melihat grafik batang proporsi referensi mutakhir vs referensi lama.</li>
+          <li>Jika urutan abjad Daftar Pustaka belum urut A sampai Z, cukup klik tombol <strong>Rapikan urutan A sampai Z otomatis</strong> lalu klik <strong>Salin dapus terurut</strong> untuk ditempel kembali ke Word.</li>
+        </ol>
+      </div>
+
+      <div id="g-sampel" class="guide-pane">
+        <ol class="guide-ol">
+          <li>Pilih <strong>Rumus Slovin</strong> jika jumlah total populasi penelitianmu diketahui pasti (misal: 1.250 mahasiswa aktif), atau pilih <strong>Rumus Lemeshow</strong> jika jumlah populasi tidak diketahui pasti.</li>
+          <li>Gunakan tombol <strong>Contoh cepat</strong> atau ketik angkanya sendiri. Hasil pembulatan ke atas dan langkah substitusi rumus langsung muncul.</li>
+          <li>Klik <strong>Salin paragraf Bab 3 ke Word</strong> untuk langsung mendapatkan kalimat metodologi yang rapi dan siap tempel ke skripsimu.</li>
+        </ol>
+      </div>
+
+      <div id="g-aman" class="guide-pane">
+        <ol class="guide-ol">
+          <li><strong>100% Diproses di Browser Sendiri:</strong> Semua pemeriksaan dilakukan oleh kode JavaScript di perangkatmu sendiri (laptop atau HP), bukan dikirim ke server luar.</li>
+          <li><strong>Aman dari Cek Plagiarisme / Turnitin:</strong> Naskah skripsimu tidak pernah disimpan di internet atau diunggah ke basis data mana pun.</li>
+          <li><strong>Simpan Draf Lokal:</strong> Draf terakhirmu hanya tersimpan sementara di <code>localStorage</code> browser agar tidak hilang jika halaman tertutup tidak sengaja. Klik <strong>Kosongkan teks</strong> kapan saja untuk menghapusnya.</li>
+        </ol>
+      </div>
+
+      <div class="btn-row-2">
+        <button type="button" id="btn-guide-try-sample" class="btn btn-secondary btn-block">Coba dengan contoh naskah</button>
+        <button type="button" id="btn-guide-ok" class="btn btn-primary btn-block">Siap digunakan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW PRO KIT -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Kit Lolos Sidang Skripsi (Rp 29.000)</h3>
+        <button type="button" id="btn-close-modal" class="btn btn-secondary btn-sm">Tutup</button>
+      </div>
+      <p class="modal-note">
+        Link pembayaran Lynk.id sedang dalam mode pratinjau. Isi link produkmu di <code>SITASICEK_CONFIG</code> pada file <code>app.js</code> agar tombol ini langsung membuka checkout QRIS.
+      </p>
+      <ul class="modal-list">
+        <li>File Microsoft Word (.docx) skripsi siap ketik ber-margin 4-4-3-3</li>
+        <li>File Microsoft Excel (.xlsx) tracker revisi dengan rumus otomatis</li>
+        <li>E-Book PDF lengkap 50 tanya jawab sidang dan panduan teknis</li>
+        <li>Akses Portal HP: Generator Chat WA Dosen, Mode Kartu Fokus 50 Q&amp;A &amp; Timer Sidang 10 Menit</li>
+      </ul>
+      <button type="button" id="btn-modal-ok" class="btn btn-primary btn-block">Mengerti</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
