@@ -37,10 +37,21 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.045" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2.4" result="softMap" />
+        <feDisplacementMap in="SourceGraphic" in2="softMap" scale="7" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
   <a class="skip-link" href="#workspace">Lewati ke ruang kerja</a>
 
   <header class="site-header">
     <div class="container header-inner">
+      <span class="glass-glint" aria-hidden="true"></span>
       <a class="brand-lockup" href="#main" aria-label="Beranda SitasiCek">
         <img class="brand-icon-img" src="assets/icon.svg" alt="" width="30" height="30" />
         <svg class="brand-wordmark-svg" viewBox="0 0 2845 544.34" role="img" aria-label="SitasiCek">

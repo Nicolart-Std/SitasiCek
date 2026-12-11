@@ -1105,12 +1105,44 @@
     });
   }
 
+  function initLiquidGlassNav() {
+    const header = document.querySelector(".site-header");
+    const inner = document.querySelector(".header-inner");
+    const glint = document.querySelector(".glass-glint");
+    if (!header || !inner) return;
+
+    const syncScrollState = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 20);
+    };
+    window.addEventListener("scroll", syncScrollState, { passive: true });
+    if (lenisInstance) {
+      lenisInstance.on("scroll", syncScrollState);
+    }
+    syncScrollState();
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (glint && !prefersReduced) {
+      inner.addEventListener("pointermove", (e) => {
+        const rect = inner.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        glint.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+        glint.style.opacity = "1";
+      });
+      inner.addEventListener("pointerleave", () => {
+        glint.style.opacity = "0";
+      });
+    }
+  }
+
   function init() {
     initTheme();
     initRulesDrawer();
     initDragDropTxt();
     initPromptHelper();
     initLenisScroll();
+    initLiquidGlassNav();
     initWordReveal();
     initMotionCards();
     initTutorialAnimation();
