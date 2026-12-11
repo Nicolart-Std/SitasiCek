@@ -7,7 +7,6 @@
 
   const DRAFT_KEY = "sitasicek_draft_v1";
   const THEME_KEY = "sitasicek_theme_v1";
-  const GUIDE_HIDDEN_KEY = "sitasicek_guide_hidden_v1";
   const Calc = window.SitasiCekCalc;
   const el = (id) => document.getElementById(id);
 
@@ -29,12 +28,124 @@
     "Hidayat, R. (2022). Tata kelola keuangan pedagang mikro di perkotaan. Jurnal Akuntansi Terapan, 5(1), 44-58.",
   ].join("\n");
 
+  const PROMPT_TEMPLATES = {
+    "ganti-jurnal": {
+      label: "Tulis sumber lama atau topik yang ingin diganti",
+      placeholder: "Contoh: Siregar (2019) tentang manajemen ritel tradisional, mau cari jurnal pengganti 2022-2026",
+      build: (val) => {
+        const topic = val || "[tulis topik atau sumber lama di sini]";
+        return [
+          `Tolong bantu saya mencari referensi jurnal pengganti yang lebih baru (terbitan 5 tahun terakhir) untuk topik berikut: "${topic}".`,
+          "",
+          "Berikan saya:",
+          "1. 5 kata kunci pencarian Bahasa Indonesia dan Bahasa Inggris yang tepat untuk Google Scholar atau SINTA.",
+          "2. Contoh sudut pandang temuan riset terbaru yang relevan untuk Bab 2 skripsi.",
+          "3. Kalimat transisi yang sopan dan ilmiah untuk mengaitkan temuan baru ke paragraf skripsi saya.",
+          "Jangan mengarang nama penulis atau DOI palsu, cukup beri kata kunci pencarian dan arahan akademis.",
+        ].join("\n");
+      },
+    },
+    "rapikan-bahasa": {
+      label: "Tempel catatan atau draf kalimatmu yang masih berantakan",
+      placeholder: "Contoh: Banyak mahasiswa sekarang pakai paylater karena gampang diakses terus kadang lupa bayar tagihan...",
+      build: (val) => {
+        const text = val || "[tempel catatan atau paragraf kasarmu di sini]";
+        return [
+          `Tolong rapikan paragraf berikut menjadi bahasa skripsi Indonesia yang formal, objektif, dan mudah dipahami:`,
+          "",
+          `"${text}"`,
+          "",
+          "Aturan penulisan:",
+          "- Gunakan bahasa Indonesia akademis yang baku tetapi tidak berbelit-belit.",
+          "- Hindari kata ganti orang pertama (saya/aku/penulis berlebihan).",
+          "- Buatkan 2 pilihan versi paragraf yang siap ditempel ke Word.",
+        ].join("\n");
+      },
+    },
+    "format-daftar": {
+      label: "Tempel judul artikel, nama penulis, atau link sumber yang masih acak",
+      placeholder: "Contoh: Pengaruh QRIS pada UMKM oleh Nugroho tahun 2024 jurnal ekonomi volume 5 halaman 12-20",
+      build: (val) => {
+        const ref = val || "[tempel info buku / artikel / judul jurnal di sini]";
+        return [
+          `Tolong rapikan informasi referensi berikut menjadi format Daftar Pustaka gaya APA edisi 7 yang rapi:`,
+          "",
+          `"${ref}"`,
+          "",
+          "Sertakan juga:",
+          "1. Cara penulisan sumbernya di dalam kalimat (di awal kalimat dan di akhir kalimat).",
+          "2. Tunjukkan bagian mana yang masih kurang jika ada data tahun, penerbit, atau halaman yang belum lengkap.",
+        ].join("\n");
+      },
+    },
+    "ringkas-jurnal": {
+      label: "Tempel abstrak atau bagian penting jurnal yang ingin diringkas",
+      placeholder: "Contoh: Tempel paragraf abstrak atau hasil penelitian dari PDF jurnal di sini...",
+      build: (val) => {
+        const abs = val || "[tempel teks atau abstrak jurnal di sini]";
+        return [
+          `Tolong jelaskan inti dari jurnal berikut dengan bahasa yang sederhana agar saya paham sebelum memasukkannya ke Bab 2:`,
+          "",
+          `"${abs}"`,
+          "",
+          "Jelaskan dalam 4 poin singkat:",
+          "1. Masalah apa yang diteliti.",
+          "2. Metode dan jumlah sampelnya.",
+          "3. Hasil utamanya apa.",
+          "4. Contoh 1 kalimat akademis untuk mengutip jurnal ini di Bab 2.",
+        ].join("\n");
+      },
+    },
+    "latihan-sidang": {
+      label: "Tulis judul skripsimu dan metode yang dipakai",
+      placeholder: "Contoh: Pengaruh Kemudahan QRIS terhadap Minat Beli Mahasiswa, metode kuantitatif kuesioner Slovin",
+      build: (val) => {
+        const title = val || "[tulis judul skripsi dan metode penelitianmu di sini]";
+        return [
+          `Saya akan menghadapi sidang skripsi dengan judul dan metode berikut: "${title}".`,
+          "",
+          "Tolong buatkan simulasi tanya jawab dengan dosen penguji:",
+          "1. 7 pertanyaan kritis yang paling sering ditanyakan penguji (termasuk soal pemilihan judul, alasan memilih metode, dan batas sampel).",
+          "2. Kerangka jawaban yang tenang, jujur, dan masuk akal untuk masing-masing pertanyaan.",
+        ].join("\n");
+      },
+    },
+    "kerangka-bab1": {
+      label: "Tulis topik dan masalah utama yang ingin kamu teliti",
+      placeholder: "Contoh: Banyak toko kelontong belum mencatat keuangan harian padahal transaksinya ramai",
+      build: (val) => {
+        const issue = val || "[tulis topik atau masalah penelitianmu di sini]";
+        return [
+          `Bantu saya menyusun kerangka paragraf Bab 1 Latar Belakang Masalah untuk topik skripsi: "${issue}".`,
+          "",
+          "Susun alurnya secara bertahap dari:",
+          "1. Kondisi ideal atau perkembangan terbaru di bidang ini.",
+          "2. Masalah nyata di lapangan yang terjadi sekarang.",
+          "3. Kesenjangan penelitian (mengapa topik ini penting diteliti).",
+          "4. Penegasan singkat menuju rumusan masalah dan tujuan penelitian.",
+        ].join("\n");
+      },
+    },
+  };
+
   let currentFilter = "all";
   let currentAuditSearch = "";
   let currentSampleMode = "slovin";
+  let currentPromptId = "ganti-jurnal";
   let latestAudit = null;
   let latestSampleNarasi = "";
   let toastTimer = null;
+  let lenisInstance = null;
+
+  function scrollToTarget(elOrSelector) {
+    const node = typeof elOrSelector === "string" ? document.querySelector(elOrSelector) : elOrSelector;
+    if (!node) return;
+    if (lenisInstance) {
+      lenisInstance.scrollTo(node, { offset: -12 });
+    } else {
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   function showToast(msg) {
     const t = el("toast");
@@ -53,6 +164,27 @@
       .replace(/"/g, "&quot;");
   }
 
+  async function copyPlainText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(okMsg);
+      } catch {
+        showToast("Gagal menyalin otomatis, coba blok teks lalu Ctrl+C");
+      }
+      document.body.removeChild(ta);
+    }
+  }
+
   function getResolvedTheme() {
     const forced = document.documentElement.dataset.theme;
     if (forced === "dark" || forced === "light") return forced;
@@ -68,7 +200,7 @@
     if (btn) btn.setAttribute("aria-pressed", isDark ? "true" : "false");
     if (sun) sun.classList.toggle("hidden", !isDark);
     if (moon) moon.classList.toggle("hidden", isDark);
-    if (lbl) lbl.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+    if (lbl) lbl.textContent = isDark ? "Terang" : "Gelap";
   }
 
   function initTheme() {
@@ -84,7 +216,7 @@
         // Ignore storage limits
       }
       syncThemeButton();
-      showToast(next === "dark" ? "Mode gelap diaktifkan" : "Mode terang diaktifkan");
+      showToast(next === "dark" ? "Tampilan gelap aktif" : "Tampilan terang aktif");
     });
   }
 
@@ -120,10 +252,10 @@
         }
       }
     } catch {
-      // Fallback to sample
+      // Ignore malformed draft
     }
-    el("in-body").value = SAMPLE_BODY;
-    el("in-bib").value = SAMPLE_BIB;
+    el("in-body").value = "";
+    el("in-bib").value = "";
   }
 
   function buildAuditRows(audit) {
@@ -134,11 +266,17 @@
         type: "missing",
         isIssue: true,
         badgeClass: "bahaya",
-        statusText: "Belum ada di dapus",
+        statusText: "Belum di daftar pustaka",
         label: c.display,
         year: c.yearLabel,
-        action: `Dikutip ${c.count}x di naskah. Tambahkan referensi lengkapnya ke Daftar Pustaka.`,
-        copyText: `${c.display}: Belum ada di Daftar Pustaka (dikutip ${c.count}x)`,
+        action: `Ditulis ${c.count}x di naskah. Tambahkan sumber lengkapnya ke daftar pustaka.`,
+        copyText: `${c.display}: Belum ada di daftar pustaka (ditulis ${c.count}x)`,
+        promptText: [
+          `Di skripsi saya tertulis sumber "${c.display}", tetapi saya lupa rincian lengkapnya untuk Daftar Pustaka.`,
+          "Tolong bantu jelaskan:",
+          "1. Cara mencari referensi lengkap artikel/buku ini yang benar (jangan mengarang link atau DOI palsu).",
+          "2. Contoh format APA edisi 7 yang rapi setelah saya menemukan judul dan nama penerbit aslinya.",
+        ].join("\n"),
       });
     });
 
@@ -147,11 +285,15 @@
         type: "mismatch",
         isIssue: true,
         badgeClass: "warn",
-        statusText: "Selisih tahun",
+        statusText: "Beda tahun",
         label: `${m.citation.display} vs ${m.bib.authorHeader} (${m.bib.yearLabel})`,
         year: `${m.citation.yearLabel} / ${m.bib.yearLabel}`,
-        action: "Samakan tahun terbit antara kutipan di naskah dan entri Daftar Pustaka.",
-        copyText: `${m.citation.display}: Selisih tahun dengan dapus (${m.bib.yearLabel})`,
+        action: "Samakan tahun terbit antara tulisan dan daftar pustaka.",
+        copyText: `${m.citation.display}: Beda tahun dengan daftar pustaka (${m.bib.yearLabel})`,
+        promptText: [
+          `Di naskah tertulis "${m.citation.display}", tetapi di daftar pustaka tercatat "${m.bib.raw}".`,
+          "Bantu saya mengecek mana yang perlu disesuaikan serta jelaskan cara penulisan APA yang konsisten agar tahunnya sama.",
+        ].join("\n"),
       });
     });
 
@@ -160,11 +302,15 @@
         type: "uncited",
         isIssue: true,
         badgeClass: "warn",
-        statusText: "Tidak dikutip",
+        statusText: "Tidak dipakai",
         label: b.raw,
         year: b.yearLabel,
-        action: "Ada di Daftar Pustaka tetapi tidak ditemukan kutipannya di teks. Hapus atau tambahkan sitasi.",
-        copyText: `${b.authorHeader} (${b.yearLabel}): Ada di Daftar Pustaka tetapi tidak dikutip di teks`,
+        action: "Ada di daftar pustaka tetapi tidak dipakai di tulisan. Hapus atau masukkan ke paragraf.",
+        copyText: `${b.authorHeader} (${b.yearLabel}): Ada di daftar pustaka tetapi belum dipakai di tulisan`,
+        promptText: [
+          `Saya punya sumber ini di daftar pustaka: "${b.raw}".`,
+          "Berikan 2 contoh kalimat akademis Bahasa Indonesia yang alami jika saya ingin memakai sumber ini di Bab 2 skripsi, atau beri saran apakah sebaiknya dihapus saja jika tidak relevan.",
+        ].join("\n"),
       });
     });
 
@@ -173,11 +319,12 @@
         type: "matched",
         isIssue: false,
         badgeClass: "aman",
-        statusText: "Sinkron",
+        statusText: "Cocok",
         label: m.citation.display,
         year: m.citation.yearLabel,
         action: `Cocok dengan: ${m.bib.authorHeader} (${m.bib.yearLabel}).`,
-        copyText: `${m.citation.display}: Sudah sinkron`,
+        copyText: `${m.citation.display}: Sudah cocok`,
+        promptText: "",
       });
     });
 
@@ -207,19 +354,24 @@
   function updateWordCounters(bodyText, bibText) {
     const words = bodyText.trim() ? bodyText.trim().split(/\s+/).length : 0;
     const bibLines = bibText.trim() ? bibText.trim().split(/\r?\n/).filter((l) => l.trim()).length : 0;
-    el("word-count-body").textContent = `${words.toLocaleString("id-ID")} kata • Bisa tarik file .txt ke kotak ini`;
-    el("word-count-bib").textContent = `${bibLines.toLocaleString("id-ID")} baris referensi`;
+    el("word-count-body").textContent = `${words.toLocaleString("id-ID")} kata`;
+    el("word-count-bib").textContent = `${bibLines.toLocaleString("id-ID")} baris`;
   }
 
   function renderAudit() {
     const bodyText = el("in-body").value;
     const bibText = el("in-bib").value;
+    const hasContent = Boolean(bodyText.trim() || bibText.trim());
     const referenceYear = Number(el("cfg-year").value) || 2026;
     const maxAgeYears = Number(el("cfg-max-age").value) || 5;
     const minRecentPct = Number(el("cfg-min-pct").value) || 80;
 
     saveDraft();
     updateWordCounters(bodyText, bibText);
+
+    el("audit-empty-state").classList.toggle("hidden", hasContent);
+    el("audit-results-surface").classList.toggle("hidden", !hasContent);
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
 
     const audit = Calc.auditThesis({
       bodyText,
@@ -231,8 +383,8 @@
     latestAudit = audit;
     const s = audit.summary;
 
-    el("count-citations").textContent = `${s.totalCitationsInText} kutipan unik terdeteksi`;
-    el("count-bib").textContent = `${s.totalBibEntries} sumber terdeteksi`;
+    el("count-citations").textContent = `${s.totalCitationsInText} sumber`;
+    el("count-bib").textContent = `${s.totalBibEntries} daftar`;
 
     el("out-sync-score").textContent = `${s.syncScore}%`;
     updateSyncRing(s.syncScore);
@@ -248,19 +400,19 @@
     const badge = el("mbn-issue-badge");
     if (badge) {
       badge.textContent = String(issueTotal);
-      badge.classList.toggle("hidden", issueTotal === 0);
+      badge.classList.toggle("hidden", !hasContent || issueTotal === 0);
     }
 
     const syncTag = el("out-sync-tag");
-    if (s.totalCitationsInText === 0 && s.totalBibEntries === 0) {
+    if (!hasContent) {
       syncTag.className = "status-tag warn";
       syncTag.textContent = "Menunggu teks";
     } else if (issueTotal === 0) {
       syncTag.className = "status-tag aman";
-      syncTag.textContent = "100% sinkron";
+      syncTag.textContent = "Cocok semua";
     } else if (s.missingInBibCount > 0) {
       syncTag.className = "status-tag bahaya";
-      syncTag.textContent = `${issueTotal} temuan revisi`;
+      syncTag.textContent = `${issueTotal} perlu dicek`;
     } else {
       syncTag.className = "status-tag warn";
       syncTag.textContent = `${issueTotal} catatan`;
@@ -287,31 +439,41 @@
 
     const tbody = el("audit-table-body");
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5">Tidak ada baris yang cocok dengan filter atau kata kunci pencarian ini.</td></tr>`;
+      tbody.innerHTML = `<tr class="empty-table-row"><td colspan="5">Tidak ada data yang cocok dengan pilihan atau pencarian ini.</td></tr>`;
     } else {
       tbody.innerHTML = filtered
-        .map(
-          (r, i) => `<tr>
-            <td><span class="status-tag ${r.badgeClass}">${escapeHtml(r.statusText)}</span></td>
-            <td>${escapeHtml(r.label)}</td>
-            <td class="num">${escapeHtml(r.year)}</td>
-            <td>${escapeHtml(r.action)}</td>
-            <td><button type="button" class="row-copy-btn" data-copy-idx="${i}">Salin</button></td>
-          </tr>`
-        )
+        .map((r, i) => {
+          const promptBtn = r.promptText
+            ? `<button type="button" class="row-prompt-btn" data-prompt-idx="${i}">Prompt AI</button>`
+            : "";
+          return `<tr>
+            <td data-label="Status"><span class="status-tag ${r.badgeClass}">${escapeHtml(r.statusText)}</span></td>
+            <td data-label="Sumber" class="row-main-cell">${escapeHtml(r.label)}</td>
+            <td data-label="Tahun" class="num">${escapeHtml(r.year)}</td>
+            <td data-label="Saran">${escapeHtml(r.action)}</td>
+            <td data-label="Aksi" class="row-actions-cell">
+              <div class="row-actions">
+                ${promptBtn}
+                <button type="button" class="row-copy-btn" data-copy-idx="${i}">Salin</button>
+              </div>
+            </td>
+          </tr>`;
+        })
         .join("");
 
       tbody.querySelectorAll(".row-copy-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const idx = Number(btn.dataset.copyIdx);
-          const item = filtered[idx];
+        btn.addEventListener("click", () => {
+          const item = filtered[Number(btn.dataset.copyIdx)];
           if (!item) return;
-          try {
-            await navigator.clipboard.writeText(item.copyText);
-            showToast("Catatan temuan disalin");
-          } catch {
-            showToast("Gagal menyalin otomatis");
-          }
+          copyPlainText(item.copyText, "Catatan perbaikan disalin");
+        });
+      });
+
+      tbody.querySelectorAll(".row-prompt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = filtered[Number(btn.dataset.promptIdx)];
+          if (!item || !item.promptText) return;
+          copyPlainText(item.promptText, "Prompt disalin, tinggal tempel ke ChatGPT atau Claude");
         });
       });
     }
@@ -332,20 +494,24 @@
       ageTag.textContent = "Belum ada data";
     } else if (s.ageCompliant) {
       ageTag.className = "status-tag aman";
-      ageTag.textContent = `Memenuhi target ${s.targetPct}%`;
+      ageTag.textContent = `Aman (target ${s.targetPct}%)`;
     } else {
       ageTag.className = "status-tag bahaya";
-      ageTag.textContent = `Di bawah target ${s.targetPct}%`;
+      ageTag.textContent = `Kurang dari ${s.targetPct}%`;
     }
 
-    if (s.alphabetOrderOk) {
+    if (s.totalBibEntries === 0) {
+      el("out-alpha-status").textContent = "Menunggu daftar";
+      el("out-alpha-status").style.color = "var(--text-primary)";
+      el("out-alpha-detail").textContent = "Tempel daftar pustaka dulu";
+    } else if (s.alphabetOrderOk) {
       el("out-alpha-status").textContent = "Sudah urut A-Z";
       el("out-alpha-status").style.color = "var(--status-safe)";
       el("out-alpha-detail").textContent = "0 baris salah posisi";
     } else {
       el("out-alpha-status").textContent = "Belum urut A-Z";
       el("out-alpha-status").style.color = "var(--status-warn)";
-      el("out-alpha-detail").textContent = `${s.alphabetIssueCount} baris mendahului abjad sebelumnya`;
+      el("out-alpha-detail").textContent = `${s.alphabetIssueCount} baris belum urut abjad`;
     }
 
     const denom = s.totalBibEntries > 0 ? s.totalBibEntries : 1;
@@ -363,37 +529,66 @@
 
     const ageBody = el("bib-age-body");
     if (audit.enrichedBib.length === 0) {
-      ageBody.innerHTML = `<tr><td colspan="6">Tempel Daftar Pustaka di tab pertama untuk melihat rincian usia referensi.</td></tr>`;
+      ageBody.innerHTML = `<tr class="empty-table-row"><td colspan="6">Tempel daftar pustaka di tab Cek sumber untuk melihat rincian usia dan urutan abjad.</td></tr>`;
       return;
     }
 
     ageBody.innerHTML = audit.enrichedBib
-      .map((b) => {
+      .map((b, i) => {
         const ageText = b.ageYears !== null ? `${b.ageYears} thn` : "-";
         const citeLabel = b.isCited
-          ? `<span class="status-tag aman">Dikutip</span>`
-          : `<span class="status-tag warn">Tidak dikutip</span>`;
+          ? `<span class="status-tag aman">Dipakai</span>`
+          : `<span class="status-tag warn">Tidak dipakai</span>`;
 
         const notes = [];
-        if (b.ageStatus === "mutakhir") notes.push("Mutakhir");
-        else if (b.ageStatus === "lawas") notes.push("Melewati batas usia");
+        if (b.ageStatus === "mutakhir") notes.push("Masih baru");
+        else if (b.ageStatus === "lawas") notes.push("Lewat batas tahun");
         else notes.push("Tahun tidak terbaca");
 
-        if (b.outOfOrder) notes.push("Posisi abjad terbalik");
+        if (b.outOfOrder) notes.push("Urutan abjad tertukar");
 
         const noteClass =
           b.ageStatus === "lawas" || b.outOfOrder ? "warn" : b.ageStatus === "mutakhir" ? "aman" : "warn";
 
+        const needPrompt = b.ageStatus === "lawas" || !b.isCited;
+        const promptBtn = needPrompt
+          ? `<button type="button" class="row-prompt-btn" data-age-prompt="${i}">Prompt AI</button>`
+          : "";
+
         return `<tr>
-          <td class="num">${b.index}</td>
-          <td>${escapeHtml(b.raw)}</td>
-          <td class="num">${escapeHtml(b.yearLabel)}</td>
-          <td class="num">${ageText}</td>
-          <td>${citeLabel}</td>
-          <td><span class="status-tag ${noteClass}">${escapeHtml(notes.join(", "))}</span></td>
+          <td data-label="No" class="num">${b.index}</td>
+          <td data-label="Sumber" class="row-main-cell">${escapeHtml(b.raw)}</td>
+          <td data-label="Tahun" class="num">${escapeHtml(b.yearLabel)}</td>
+          <td data-label="Usia" class="num">${ageText}</td>
+          <td data-label="Pemakaian">${citeLabel}</td>
+          <td data-label="Catatan" class="row-actions-cell">
+            <div class="row-actions">
+              <span class="status-tag ${noteClass}">${escapeHtml(notes.join(", "))}</span>
+              ${promptBtn}
+            </div>
+          </td>
         </tr>`;
       })
       .join("");
+
+    ageBody.querySelectorAll(".row-prompt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const b = audit.enrichedBib[Number(btn.dataset.agePrompt)];
+        if (!b) return;
+        const promptText =
+          b.ageStatus === "lawas"
+            ? [
+                `Referensi saya berikut sudah melewati batas 5 tahun terakhir: "${b.raw}".`,
+                "Tolong bantu saya mencari 5 kata kunci pencarian Bahasa Indonesia dan Bahasa Inggris di Google Scholar / SINTA untuk menemukan jurnal terbaru yang topiknya serupa.",
+                "Jangan mengarang judul jurnal palsu.",
+              ].join("\n")
+            : [
+                `Saya punya sumber berikut di daftar pustaka tetapi belum ditulis di naskah: "${b.raw}".`,
+                "Buatkan 2 contoh kalimat ilmiah Bahasa Indonesia agar sumber ini bisa masuk alami di Bab 2 skripsi.",
+              ].join("\n");
+        copyPlainText(promptText, "Prompt disalin, tinggal tempel ke ChatGPT atau Claude");
+      });
+    });
   }
 
   function renderSampleCalculator() {
@@ -403,7 +598,7 @@
       const r = Calc.calculateSlovin({ population: N, errorMargin: e });
 
       el("out-sample-size").textContent = `${r.sampleSize.toLocaleString("id-ID")} responden`;
-      el("out-sample-raw").textContent = `Hasil hitung presisi: ${r.rawSample.toLocaleString("id-ID")}`;
+      el("out-sample-raw").textContent = `Hasil sebelum dibulatkan: ${r.rawSample.toLocaleString("id-ID")}`;
       el("out-sample-steps").textContent = [
         "n = N / (1 + N * e^2)",
         `n = ${r.population} / (1 + ${r.population} * ${r.errorMargin}^2)`,
@@ -420,7 +615,7 @@
       const r = Calc.calculateLemeshow({ confidenceLevel: conf, proportion: p, errorMargin: d });
 
       el("out-sample-size").textContent = `${r.sampleSize.toLocaleString("id-ID")} responden`;
-      el("out-sample-raw").textContent = `Hasil hitung presisi: ${r.rawSample.toLocaleString("id-ID")}`;
+      el("out-sample-raw").textContent = `Hasil sebelum dibulatkan: ${r.rawSample.toLocaleString("id-ID")}`;
       el("out-sample-steps").textContent = [
         "n = (Z^2 * p * (1 - p)) / d^2",
         `n = (${r.zScore}^2 * ${r.proportion} * ${r.complement}) / ${r.errorMargin}^2`,
@@ -433,8 +628,47 @@
     }
   }
 
+  function renderPromptPreview() {
+    const tpl = PROMPT_TEMPLATES[currentPromptId] || PROMPT_TEMPLATES["ganti-jurnal"];
+    const lbl = el("prompt-input-label");
+    const inp = el("prompt-input");
+    const out = el("prompt-preview");
+    if (lbl) lbl.textContent = tpl.label;
+    if (inp) inp.placeholder = tpl.placeholder;
+    const val = inp ? inp.value.trim() : "";
+    if (out) out.textContent = tpl.build(val);
+  }
+
+  function initPromptHelper() {
+    document.querySelectorAll(".prompt-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        currentPromptId = card.dataset.promptId;
+        document.querySelectorAll(".prompt-card").forEach((c) => {
+          c.classList.toggle("active", c.dataset.promptId === currentPromptId);
+        });
+        renderPromptPreview();
+      });
+    });
+
+    const inp = el("prompt-input");
+    if (inp) {
+      inp.addEventListener("input", renderPromptPreview);
+    }
+
+    const copyBtn = el("btn-copy-prompt");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        const text = el("prompt-preview")?.textContent || "";
+        if (!text) return;
+        copyPlainText(text, "Prompt disalin, tinggal tempel ke ChatGPT atau Claude");
+      });
+    }
+
+    renderPromptPreview();
+  }
+
   function switchTab(tabName, updateHash) {
-    if (!["audit", "usia", "sampel"].includes(tabName)) tabName = "audit";
+    if (!["audit", "usia", "sampel", "prompt"].includes(tabName)) tabName = "audit";
     document.querySelectorAll(".tab-btn").forEach((b) => {
       const active = b.dataset.tab === tabName;
       b.classList.toggle("active", active);
@@ -446,6 +680,23 @@
     el("tab-audit").classList.toggle("active", tabName === "audit");
     el("tab-usia").classList.toggle("active", tabName === "usia");
     el("tab-sampel").classList.toggle("active", tabName === "sampel");
+    el("tab-prompt").classList.toggle("active", tabName === "prompt");
+
+    const panelEl = el(`tab-${tabName}`);
+    if (panelEl && window.Motion && window.Motion.animate) {
+      const targets = panelEl.querySelectorAll(".field-card, .stat-cell, .calc-inputs, .calc-output, .prompt-card, .composition-block");
+      if (targets.length > 0) {
+        window.Motion.animate(
+          targets,
+          { opacity: [0.4, 1], y: [10, 0] },
+          { duration: 0.28, delay: window.Motion.stagger(0.035), ease: [0.22, 1, 0.36, 1] }
+        );
+      }
+    }
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.refresh();
+    }
+
     if (updateHash) {
       try {
         history.replaceState(null, "", `#${tabName}`);
@@ -467,41 +718,26 @@
 
   function closeModal() {
     el("pro-modal").classList.add("hidden");
+    if (lenisInstance) lenisInstance.start();
   }
 
   function openGuideModal() {
     el("guide-modal").classList.remove("hidden");
+    if (lenisInstance) lenisInstance.stop();
   }
 
   function closeGuideModal() {
     el("guide-modal").classList.add("hidden");
+    if (lenisInstance) lenisInstance.start();
   }
 
-  function initGuideStrip() {
-    const body = el("guide-strip-body");
-    const toggle = el("btn-toggle-guide-strip");
-    if (!body || !toggle) return;
-
-    const applyHidden = (hidden) => {
-      body.classList.toggle("hidden", hidden);
-      toggle.textContent = hidden ? "Tampilkan" : "Sembunyikan";
-      toggle.setAttribute("aria-expanded", hidden ? "false" : "true");
-    };
-
-    try {
-      applyHidden(localStorage.getItem(GUIDE_HIDDEN_KEY) === "1");
-    } catch {
-      applyHidden(false);
-    }
-
-    toggle.addEventListener("click", () => {
-      const nextHidden = !body.classList.contains("hidden");
-      applyHidden(nextHidden);
-      try {
-        localStorage.setItem(GUIDE_HIDDEN_KEY, nextHidden ? "1" : "0");
-      } catch {
-        // Ignore
-      }
+  function initRulesDrawer() {
+    const btn = el("btn-toggle-rules");
+    const drawer = el("rules-drawer");
+    if (!btn || !drawer) return;
+    btn.addEventListener("click", () => {
+      const isHidden = drawer.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", isHidden ? "false" : "true");
     });
   }
 
@@ -554,14 +790,334 @@
     });
   }
 
+  function loadSampleTexts() {
+    el("in-body").value = SAMPLE_BODY;
+    el("in-bib").value = SAMPLE_BIB;
+    renderAudit();
+    showToast("Contoh naskah dimuat");
+  }
+
+  function initTutorialAnimation() {
+    const showcase = el("tutorial-showcase");
+    const captionEl = el("tut-caption");
+    const statePill = el("tut-play-state");
+    const cursorEl = el("tut-cursor");
+    const stepBtns = [...document.querySelectorAll(".tut-step-btn")];
+    const panes = [...document.querySelectorAll(".tut-pane")];
+    if (!showcase || stepBtns.length === 0 || panes.length === 0) return;
+
+    const captions = [
+      "Langkah 1: Tempel isi tulisan skripsimu di kiri dan daftar pustaka di kanan.",
+      "Langkah 2: Sistem langsung menemukan sumber yang lupa ditulis dan merapikan abjad A-Z otomatis.",
+      "Langkah 3: Klik Prompt AI pada referensi bermasalah, lalu salin perintah siap pakai ke ChatGPT.",
+    ];
+
+    let activeIdx = 0;
+    let timerId = null;
+    let isVisible = true;
+    let pausedByWorkspace = false;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function syncPlayStateUI() {
+      const paused = prefersReduced || pausedByWorkspace || !isVisible;
+      showcase.classList.toggle("is-paused", paused);
+      if (statePill) {
+        statePill.classList.toggle("is-paused", paused);
+        statePill.textContent = pausedByWorkspace
+          ? "Dijeda di menu utama"
+          : prefersReduced
+          ? "Mode gerak pelan"
+          : "Berjalan otomatis";
+      }
+    }
+
+    function setTutorialStep(idx) {
+      activeIdx = ((idx % panes.length) + panes.length) % panes.length;
+      stepBtns.forEach((b, i) => {
+        const active = i === activeIdx;
+        b.classList.remove("is-running");
+        void b.offsetWidth;
+        b.classList.toggle("active", active);
+        if (active && !prefersReduced) b.classList.add("is-running");
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      panes.forEach((p, i) => {
+        const active = i === activeIdx;
+        p.classList.remove("is-animating");
+        p.classList.toggle("active", active);
+        if (active) {
+          void p.offsetWidth;
+          p.classList.add("is-animating");
+        }
+      });
+
+      if (captionEl) captionEl.textContent = captions[activeIdx] || "";
+      if (cursorEl) {
+        cursorEl.dataset.step = String(activeIdx);
+        cursorEl.classList.remove("is-animating");
+        void cursorEl.offsetWidth;
+        if (!prefersReduced) cursorEl.classList.add("is-animating");
+      }
+      syncPlayStateUI();
+    }
+
+    function stopAuto() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      syncPlayStateUI();
+      if (prefersReduced || !isVisible || pausedByWorkspace) return;
+      timerId = setInterval(() => {
+        setTutorialStep((activeIdx + 1) % panes.length);
+      }, 4800);
+    }
+
+    function setWorkspacePaused(paused) {
+      if (pausedByWorkspace === paused) return;
+      pausedByWorkspace = paused;
+      if (paused) {
+        stopAuto();
+        syncPlayStateUI();
+      } else {
+        setTutorialStep(activeIdx);
+        startAuto();
+      }
+    }
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.tutStep) || 0;
+        pausedByWorkspace = false;
+        setTutorialStep(idx);
+        startAuto();
+      });
+    });
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          if (isVisible && !pausedByWorkspace) {
+            setTutorialStep(activeIdx);
+            startAuto();
+          } else {
+            stopAuto();
+            syncPlayStateUI();
+          }
+        },
+        { threshold: 0.15 }
+      );
+      obs.observe(showcase);
+    }
+
+    const wsEl = el("workspace");
+    if (wsEl && window.gsap && window.ScrollTrigger) {
+      window.ScrollTrigger.create({
+        trigger: wsEl,
+        start: "top 45%",
+        onEnter: () => {
+          if (window.scrollY > 80) setWorkspacePaused(true);
+        },
+        onLeaveBack: () => setWorkspacePaused(false),
+      });
+    } else if (wsEl) {
+      window.addEventListener(
+        "scroll",
+        () => {
+          const rect = wsEl.getBoundingClientRect();
+          setWorkspacePaused(window.scrollY > 80 && rect.top <= window.innerHeight * 0.45);
+        },
+        { passive: true }
+      );
+    }
+
+    setTutorialStep(0);
+    startAuto();
+  }
+
+  function initLenisScroll() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !window.Lenis) return;
+
+    lenisInstance = new window.Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      syncTouch: false,
+    });
+
+    if (window.gsap && window.ScrollTrigger) {
+      lenisInstance.on("scroll", window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => {
+        lenisInstance.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      function raf(time) {
+        lenisInstance.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        const href = anchor.getAttribute("href");
+        if (!href || href === "#") return;
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          scrollToTarget(target);
+        }
+      });
+    });
+  }
+
+  function splitElementWords(node) {
+    const out = [];
+    const childNodes = [...node.childNodes];
+    childNodes.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const parts = child.textContent.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            out.push(document.createTextNode(part));
+          } else {
+            const mask = document.createElement("span");
+            mask.className = "word-mask";
+            const inner = document.createElement("span");
+            inner.className = "word-inner";
+            inner.textContent = part;
+            mask.appendChild(inner);
+            out.push(mask);
+          }
+        });
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const clone = child.cloneNode(false);
+        splitElementWords(child).forEach((sub) => clone.appendChild(sub));
+        out.push(clone);
+      }
+    });
+    return out;
+  }
+
+  function initWordReveal() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !window.gsap) return;
+    const gsap = window.gsap;
+    if (window.ScrollTrigger) {
+      gsap.registerPlugin(window.ScrollTrigger);
+    }
+
+    document.querySelectorAll("[data-word-reveal]").forEach((heading) => {
+      const fragments = splitElementWords(heading);
+      heading.innerHTML = "";
+      fragments.forEach((f) => heading.appendChild(f));
+
+      const words = heading.querySelectorAll(".word-inner");
+      if (words.length === 0) return;
+
+      const isHero = Boolean(heading.closest(".hero-editorial"));
+      if (isHero || !window.ScrollTrigger) {
+        gsap.fromTo(
+          words,
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.045, ease: "power3.out", delay: 0.08 }
+        );
+      } else {
+        gsap.fromTo(
+          words,
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.045,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: heading,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+      }
+    });
+  }
+
+  function initMotionCards() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !window.Motion) return;
+    const { animate, inView, hover, stagger } = window.Motion;
+
+    const entranceGroups = [
+      { container: ".tutorial-stage", items: ".tut-artifact" },
+      { container: ".editor-grid", items: ".field-card" },
+      { container: ".pro-spotlight-band", items: ".kit-list > div, .band-action" },
+      { container: ".faq-list", items: ".faq-item" },
+      { container: ".prompt-grid", items: ".prompt-card" },
+    ];
+
+    entranceGroups.forEach(({ container, items }) => {
+      const containerEl = document.querySelector(container);
+      if (!containerEl) return;
+      inView(
+        containerEl,
+        () => {
+          const cards = containerEl.querySelectorAll(items);
+          if (cards.length > 0) {
+            animate(
+              cards,
+              { opacity: [0.35, 1], y: [14, 0] },
+              { duration: 0.34, delay: stagger(0.04), ease: [0.22, 1, 0.36, 1] }
+            );
+          }
+        },
+        { amount: "some" }
+      );
+    });
+
+    const hoverSelectors = [
+      ".tut-artifact",
+      ".field-card",
+      ".stat-cell.interactive",
+      ".prompt-card",
+      ".kit-list > div",
+      ".faq-item",
+      ".band-action",
+    ].join(", ");
+
+    hover(hoverSelectors, (element) => {
+      animate(element, { y: -4 }, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
+      return () => {
+        animate(element, { y: 0 }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
+      };
+    });
+  }
+
   function init() {
     initTheme();
-    initGuideStrip();
+    initRulesDrawer();
     initDragDropTxt();
+    initPromptHelper();
+    initLenisScroll();
+    initWordReveal();
+    initMotionCards();
+    initTutorialAnimation();
     loadInitialText();
 
     const hashTab = window.location.hash.replace("#", "");
-    if (["audit", "usia", "sampel"].includes(hashTab)) {
+    if (["audit", "usia", "sampel", "prompt"].includes(hashTab)) {
       switchTab(hashTab, false);
     }
 
@@ -618,7 +1174,7 @@
       chip.addEventListener("click", () => {
         el("slovin-n").value = chip.dataset.n;
         renderSampleCalculator();
-        showToast(`Populasi N disetel ke ${Number(chip.dataset.n).toLocaleString("id-ID")}`);
+        showToast(`Jumlah orang diatur ke ${Number(chip.dataset.n).toLocaleString("id-ID")}`);
       });
     });
 
@@ -626,21 +1182,22 @@
       el(id).addEventListener("input", renderAudit);
     });
 
-    el("btn-paste-body").addEventListener("click", () => pasteIntoField("in-body", "naskah"));
-    el("btn-paste-bib").addEventListener("click", () => pasteIntoField("in-bib", "Daftar Pustaka"));
+    el("btn-paste-body").addEventListener("click", () => pasteIntoField("in-body", "tulisan"));
+    el("btn-paste-bib").addEventListener("click", () => pasteIntoField("in-bib", "daftar pustaka"));
 
-    el("btn-load-sample").addEventListener("click", () => {
-      el("in-body").value = SAMPLE_BODY;
-      el("in-bib").value = SAMPLE_BIB;
-      renderAudit();
-      showToast("Contoh naskah skripsi dimuat");
+    el("btn-load-sample").addEventListener("click", loadSampleTexts);
+    el("btn-empty-load-sample").addEventListener("click", loadSampleTexts);
+    el("btn-hero-try-sample").addEventListener("click", () => {
+      loadSampleTexts();
+      switchTab("audit", true);
+      scrollToTarget("#workspace");
     });
 
     el("btn-clear-text").addEventListener("click", () => {
       el("in-body").value = "";
       el("in-bib").value = "";
       renderAudit();
-      showToast("Kotak naskah dikosongkan");
+      showToast("Kotak teks dikosongkan");
     });
 
     el("input-txt-body").addEventListener("change", (e) => {
@@ -650,61 +1207,46 @@
       reader.onload = () => {
         el("in-body").value = String(reader.result || "");
         renderAudit();
-        showToast("File teks berhasil diimpor");
+        showToast("File teks berhasil diunggah");
       };
       reader.readAsText(file);
     });
 
-    el("btn-copy-audit").addEventListener("click", async () => {
+    el("btn-copy-audit").addEventListener("click", () => {
       if (!latestAudit) return;
       const s = latestAudit.summary;
       const lines = [
-        "Laporan Audit Skripsi (SitasiCek)",
-        `Skor sinkronisasi: ${s.syncScore}%`,
-        `Belum masuk Daftar Pustaka (${s.missingInBibCount}):`,
+        "Laporan Pengecekan Sumber (SitasiCek)",
+        `Tingkat kecocokan: ${s.syncScore}%`,
+        `Lupa masuk daftar pustaka (${s.missingInBibCount}):`,
         ...latestAudit.missingInBib.map((c) => `- ${c.display}`),
-        `Selisih tahun (${s.yearMismatchCount}):`,
-        ...latestAudit.yearMismatches.map((m) => `- ${m.citation.display} vs Dapus (${m.bib.yearLabel})`),
-        `Tidak dikutip di teks (${s.uncitedInBibCount}):`,
+        `Beda tahun (${s.yearMismatchCount}):`,
+        ...latestAudit.yearMismatches.map((m) => `- ${m.citation.display} vs daftar pustaka (${m.bib.yearLabel})`),
+        `Tidak dipakai di tulisan (${s.uncitedInBibCount}):`,
         ...latestAudit.uncitedInBib.map((b) => `- ${b.authorHeader} (${b.yearLabel})`),
       ];
-      try {
-        await navigator.clipboard.writeText(lines.join("\n"));
-        showToast("Daftar revisi berhasil disalin");
-      } catch {
-        showToast("Gagal menyalin otomatis");
-      }
+      copyPlainText(lines.join("\n"), "Daftar perbaikan berhasil disalin");
     });
 
     el("btn-apply-sorted-bib").addEventListener("click", () => {
       if (!latestAudit || !latestAudit.sortedBibText) return;
       el("in-bib").value = latestAudit.sortedBibText;
       renderAudit();
-      showToast("Daftar Pustaka diurutkan A sampai Z");
+      showToast("Daftar pustaka diurutkan A sampai Z");
     });
 
-    el("btn-copy-sorted-bib").addEventListener("click", async () => {
+    el("btn-copy-sorted-bib").addEventListener("click", () => {
       if (!latestAudit || !latestAudit.sortedBibText) return;
-      try {
-        await navigator.clipboard.writeText(latestAudit.sortedBibText);
-        showToast("Daftar Pustaka terurut disalin");
-      } catch {
-        showToast("Gagal menyalin otomatis");
-      }
+      copyPlainText(latestAudit.sortedBibText, "Daftar pustaka terurut disalin");
     });
 
     ["slovin-n", "slovin-e", "lem-conf", "lem-p", "lem-d"].forEach((id) => {
       el(id).addEventListener("input", renderSampleCalculator);
     });
 
-    el("btn-copy-sample").addEventListener("click", async () => {
+    el("btn-copy-sample").addEventListener("click", () => {
       if (!latestSampleNarasi) return;
-      try {
-        await navigator.clipboard.writeText(latestSampleNarasi);
-        showToast("Paragraf Bab 3 disalin ke clipboard");
-      } catch {
-        showToast("Gagal menyalin otomatis");
-      }
+      copyPlainText(latestSampleNarasi, "Paragraf Bab 3 disalin ke clipboard");
     });
 
     el("btn-beli-kit").addEventListener("click", () => {
@@ -722,21 +1264,16 @@
     });
 
     el("btn-open-guide").addEventListener("click", openGuideModal);
-    el("btn-strip-guide-modal").addEventListener("click", openGuideModal);
-    el("mbn-btn-guide").addEventListener("click", openGuideModal);
     el("btn-close-guide").addEventListener("click", closeGuideModal);
     el("btn-guide-ok").addEventListener("click", closeGuideModal);
     el("guide-modal").addEventListener("click", (e) => {
       if (e.target === el("guide-modal")) closeGuideModal();
     });
     el("btn-guide-try-sample").addEventListener("click", () => {
-      el("in-body").value = SAMPLE_BODY;
-      el("in-bib").value = SAMPLE_BIB;
-      renderAudit();
+      loadSampleTexts();
       closeGuideModal();
       switchTab("audit", true);
       el("audit-results-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast("Contoh naskah dimuat untuk dicoba");
     });
 
     document.querySelectorAll(".guide-tab-btn").forEach((gbtn) => {
