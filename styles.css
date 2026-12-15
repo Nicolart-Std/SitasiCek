@@ -1480,6 +1480,522 @@ h2 em {
 }
 
 /* ==========================================================================
+   SitasiCek Pro Motion Tutorial Band & Fixed 800x500 Visual Illustrations
+   ========================================================================== */
+.pro-tutorial-band {
+  background: var(--band-spotlight);
+  padding: 72px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pro-tutorial-band .section-kicker {
+  background: rgba(104, 45, 25, 0.12);
+  color: var(--band-spotlight-accent);
+}
+
+:root[data-theme="dark"] .pro-tutorial-band .section-kicker {
+  background: rgba(246, 199, 171, 0.14);
+}
+
+.pro-tutorial-band .tut-step-num {
+  background: rgba(104, 45, 25, 0.12);
+  color: var(--band-spotlight-accent);
+}
+
+.pro-tutorial-band .tut-step-btn.active .tut-step-num {
+  background: var(--band-spotlight-accent);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .pro-tutorial-band .tut-step-btn.active .tut-step-num {
+  color: #15171a;
+}
+
+.pro-tutorial-band .tut-step-fill {
+  background: var(--band-spotlight-accent);
+}
+
+.pro-tutorial-band .text-link-arrow {
+  color: var(--band-spotlight-accent);
+}
+
+#ptut-pane-0 {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 16px;
+}
+
+#ptut-pane-1 {
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 16px;
+}
+
+#ptut-pane-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Pro Scene 0: Downloads + A4 4-4-3-3 Sheet + Excel Revision Tracker */
+.ptc-dl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ptc-dl-item {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #f6f8fc;
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ptc-file-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ptc-badge-w {
+  background: #e3edfc;
+  color: #1c4c96;
+}
+
+.ptc-badge-x {
+  background: #e1f3ea;
+  color: #116142;
+}
+
+.ptc-badge-p {
+  background: #fce7d5;
+  color: #8f4212;
+}
+
+.ptc-dl-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.ptc-dl-copy b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #17191c;
+}
+
+.ptc-dl-copy span {
+  font-size: 11px;
+  color: #636976;
+}
+
+.ptc-sheet {
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: #f6f8fc;
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  margin-bottom: 12px;
+}
+
+.ptc-margins-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ptc-margins-row span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e8effa;
+  color: #1d3f6e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ptc-sheet-inner {
+  padding: 12px 12px 10px 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px dashed rgba(29, 63, 110, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ptc-sheet-inner b {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #17191c;
+  text-align: center;
+}
+
+.ptc-skel {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: #e6eaf2;
+}
+
+.ptc-skel.w90 {
+  width: 90%;
+}
+
+.ptc-skel.w75 {
+  width: 74%;
+}
+
+.ptc-sheet-foot {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #6b7280;
+}
+
+.ptc-page-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e3f3ec;
+  color: #0f5c43;
+  font-weight: 600;
+}
+
+.ptc-tracker {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f8fc;
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ptc-tracker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #555a66;
+}
+
+.ptc-tracker-top b {
+  color: #0f5c43;
+  font-weight: 600;
+}
+
+.ptc-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #e4e8f0;
+  overflow: hidden;
+}
+
+.ptc-bar-fill {
+  height: 100%;
+  width: 67%;
+  border-radius: 999px;
+  background: #0f5c43;
+}
+
+.ptc-rev-row {
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #1f232b;
+}
+
+.ptc-rev-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fcebd8;
+  color: #854614;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ptc-rev-pill.is-done {
+  background: #0f5c43;
+  color: #ffffff;
+}
+
+/* Pro Scene 1: WhatsApp Lecturer Chat Generator */
+.ptc-profile-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ptc-field-mock {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f6f8fc;
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ptc-field-mock small {
+  font-size: 10.5px;
+  color: #6b7280;
+}
+
+.ptc-field-mock span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #17191c;
+}
+
+.ptc-sub-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555a66;
+  margin-bottom: 6px;
+}
+
+.ptc-scen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ptc-scen-item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f6f8fc;
+  border: 1px solid rgba(23, 25, 28, 0.09);
+  font-size: 11.5px;
+  color: #252830;
+}
+
+.ptc-scen-item.is-picked {
+  background: #e8f5ef;
+  border-color: rgba(15, 92, 67, 0.36);
+  color: #0c4d3a;
+  font-weight: 600;
+}
+
+.ptc-wa-surface {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf3ec;
+  border: 1px solid rgba(15, 92, 67, 0.14);
+  display: flex;
+  align-items: flex-start;
+}
+
+.ptc-wa-bubble {
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 12px 12px 4px 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 92, 67, 0.16);
+  box-shadow: 0 4px 12px rgba(15, 92, 67, 0.06);
+}
+
+.ptc-wa-bubble p {
+  margin: 0 0 8px;
+  font-size: 11.8px;
+  line-height: 1.48;
+  color: #1b1e26;
+}
+
+.ptc-wa-time {
+  display: block;
+  text-align: right;
+  font-size: 10.5px;
+  color: #0f5c43;
+  font-weight: 500;
+}
+
+.tc-btn-wa {
+  background: #0f5c43;
+  color: #ffffff;
+  border-color: #0f5c43;
+}
+
+/* Pro Scene 2: 50 Q&A Focus Flashcard + 10-Minute Presentation Timer */
+.ptc-bab-pill {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8effa;
+  color: #1d3f6e;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.ptc-fc-q {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.35;
+  color: #17191c;
+  margin-bottom: 12px;
+}
+
+.ptc-fc-ans {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: #e8f5ef;
+  border: 1px solid rgba(15, 92, 67, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ptc-fc-ans b {
+  font-size: 11px;
+  color: #0f5c43;
+}
+
+.ptc-fc-ans span {
+  font-size: 11.8px;
+  line-height: 1.46;
+  color: #1b1e26;
+}
+
+.ptc-fc-foot {
+  margin-top: auto;
+}
+
+.ptc-timer-dark {
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: #17191c;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.ptc-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ptc-timer-row small {
+  display: block;
+  font-size: 10.5px;
+  color: #a6acb8;
+}
+
+.ptc-timer-row b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.ptc-timer-row span {
+  font-size: 11px;
+  color: #84dab5;
+}
+
+.ptc-play-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #17191c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ptc-tbar-track {
+  margin-top: 10px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.ptc-tbar-fill {
+  height: 100%;
+  width: 42%;
+  border-radius: 999px;
+  background: #84dab5;
+}
+
+.ptc-slides-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ptc-slide-mini {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f6f8fc;
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ptc-slide-mini.is-live {
+  background: #e8f5ef;
+  border-color: #0f5c43;
+}
+
+.ptc-smini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ptc-smini-top b {
+  font-size: 11.8px;
+  color: #17191c;
+}
+
+.ptc-smini-top small {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e8effa;
+  color: #1d3f6e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ptc-slide-mini.is-live .ptc-smini-top small {
+  background: #0f5c43;
+  color: #ffffff;
+}
+
+.ptc-slide-mini span {
+  font-size: 11px;
+  color: #5c6270;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
    Main Workspace Band (Soft Sage) & Rich Tab Bar
    ========================================================================== */
 .workspace-band {
@@ -3655,6 +4171,7 @@ h2 em {
   }
 
   .tutorial-band,
+  .pro-tutorial-band,
   .workspace-band,
   .pro-spotlight-band,
   .faq-band,

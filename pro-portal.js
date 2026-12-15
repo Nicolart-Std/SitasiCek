@@ -607,8 +607,15 @@
   function unlockPortal(code, ownerName) {
     showLicenseError("");
     el("license-gate").classList.add("hidden");
+    el("portal-hero-unlocked").classList.remove("hidden");
     el("portal-protected-content").classList.remove("hidden");
     el("portal-mobile-nav").classList.remove("hidden");
+
+    const tutCta = el("pro-tut-cta");
+    if (tutCta) {
+      tutCta.setAttribute("href", "#downloads-section");
+      tutCta.innerHTML = "Langsung pakai alatnya &rarr;";
+    }
 
     document.querySelectorAll(".dl-trigger").forEach((link) => {
       const targetHref = link.getAttribute("data-dl-href");
@@ -627,6 +634,7 @@
       // Ignore
     }
 
+    revealWordsInScope(el("portal-hero-unlocked"));
     revealWordsInScope(el("portal-protected-content"));
     if (window.ScrollTrigger) {
       window.ScrollTrigger.refresh();
@@ -634,9 +642,16 @@
   }
 
   function lockPortal(clearSaved) {
+    el("portal-hero-unlocked").classList.add("hidden");
     el("portal-protected-content").classList.add("hidden");
     el("portal-mobile-nav").classList.add("hidden");
     el("license-gate").classList.remove("hidden");
+
+    const tutCta = el("pro-tut-cta");
+    if (tutCta) {
+      tutCta.setAttribute("href", "#license-gate");
+      tutCta.innerHTML = "Masukkan kode akses &rarr;";
+    }
 
     document.querySelectorAll(".dl-trigger").forEach((link) => {
       link.setAttribute("href", "#locked");
@@ -889,9 +904,19 @@
           const href = anchor.getAttribute("href");
           if (!href || href === "#" || href === "#locked") return;
           const target = document.querySelector(href);
-          if (target) {
-            e.preventDefault();
-            scrollToTarget(target);
+          if (!target) return;
+          e.preventDefault();
+          if (target.closest(".hidden")) {
+            scrollToTarget("#license-gate");
+            const codeInp = el("license-code-input");
+            if (codeInp) setTimeout(() => codeInp.focus(), 350);
+            showToast("Masukkan kode aksesmu dulu untuk membuka bagian ini");
+            return;
+          }
+          scrollToTarget(target);
+          if (href === "#license-gate") {
+            const codeInp = el("license-code-input");
+            if (codeInp) setTimeout(() => codeInp.focus(), 350);
           }
         });
       });
@@ -926,7 +951,7 @@
 
     if (!prefersReduced && window.Motion && window.Motion.hover) {
       const { animate, hover } = window.Motion;
-      hover(".dl-box, .guide-step-card, .calc-inputs, .calc-output, .fc-card, .license-gate-card", (element) => {
+      hover(".tut-step-btn, .dl-box, .guide-step-card, .calc-inputs, .calc-output, .fc-card, .license-gate-card", (element) => {
         animate(element, { y: -3 }, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
         return () => {
           animate(element, { y: 0 }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
@@ -935,10 +960,354 @@
     }
   }
 
+  function initProTutorialAnimation() {
+    const section = el("pro-tutorial-section");
+    const showcase = el("pro-tutorial-showcase");
+    const viewport = showcase ? showcase.querySelector(".tut-viewport") : null;
+    const canvas = showcase ? showcase.querySelector(".tut-canvas") : null;
+    const rippleEl = showcase ? showcase.querySelector(".tut-ripple") : null;
+    const captionEl = el("pro-tut-caption");
+    const statePill = el("pro-tut-play-state");
+    const cursorEl = el("pro-tut-cursor");
+    const stepBtns = section ? [...section.querySelectorAll("[data-ptut-step]")] : [];
+    const panes = [el("ptut-pane-0"), el("ptut-pane-1"), el("ptut-pane-2")].filter(Boolean);
+    if (!showcase || !viewport || !canvas || stepBtns.length === 0 || panes.length < 3) return;
+
+    const LOGICAL_WIDTH = 800;
+    let currentScale = 1;
+
+    function syncCanvasScale() {
+      const w = viewport.clientWidth || LOGICAL_WIDTH;
+      currentScale = w / LOGICAL_WIDTH;
+      canvas.style.transform = `scale(${currentScale.toFixed(5)})`;
+    }
+
+    syncCanvasScale();
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(syncCanvasScale);
+      ro.observe(viewport);
+    }
+    window.addEventListener("resize", syncCanvasScale, { passive: true });
+
+    const captions = [
+      "Langkah 1: unduh template Word margin 4-4-3-3 dan pantau progres revisi dosen sampai 100% siap ACC.",
+      "Langkah 2: pilih situasi bimbingan, lalu pesan WhatsApp yang sopan untuk dosen langsung siap dikirim.",
+      "Langkah 3: latih 50 kartu tanya jawab penguji dan nyalakan timer 10 menit yang menyorot skrip tiap slide.",
+    ];
+
+    let masterTl = null;
+    let isVisible = true;
+    let pausedByWorkbench = false;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function syncPlayStateUI() {
+      const paused = prefersReduced || pausedByWorkbench || !isVisible;
+      showcase.classList.toggle("is-paused", paused);
+      if (statePill) {
+        statePill.classList.toggle("is-paused", paused);
+        statePill.textContent = pausedByWorkbench
+          ? "Dijeda di ruang latihan"
+          : prefersReduced
+          ? "Mode tenang"
+          : "Berjalan otomatis";
+      }
+    }
+
+    function activateStepUI(idx) {
+      stepBtns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panes.forEach((p, i) => {
+        p.classList.toggle("active", i === idx);
+      });
+      if (captionEl) captionEl.textContent = captions[idx] || "";
+    }
+
+    function getTargetCoords(targetKey, fallbackX, fallbackY) {
+      const target = canvas.querySelector(`[data-ptut-target="${targetKey}"]`);
+      if (!target) return { x: fallbackX, y: fallbackY, el: null };
+      const cRect = canvas.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const s = currentScale || 1;
+      if (cRect.width > 0 && tRect.width > 0) {
+        const cx = (tRect.left - cRect.left + tRect.width * 0.5) / s;
+        const cy = (tRect.top - cRect.top + tRect.height * 0.54) / s;
+        return { x: cx, y: cy, el: target };
+      }
+      return { x: fallbackX, y: fallbackY, el: target };
+    }
+
+    function addClickPulse(tl, coords, atTime) {
+      if (!window.gsap) return;
+      if (cursorEl) {
+        tl.to(cursorEl, { scale: 0.88, duration: 0.09, ease: "power2.in" }, atTime);
+        tl.to(cursorEl, { scale: 1, duration: 0.16, ease: "back.out(2)" }, atTime + 0.09);
+      }
+      if (coords.el) {
+        tl.to(coords.el, { scale: 0.92, duration: 0.09, ease: "power2.in" }, atTime);
+        tl.to(coords.el, { scale: 1, duration: 0.18, ease: "back.out(2)" }, atTime + 0.09);
+      }
+      if (rippleEl) {
+        tl.set(rippleEl, { x: coords.x, y: coords.y, scale: 0.25, opacity: 0.9 }, atTime);
+        tl.to(
+          rippleEl,
+          { scale: 1.55, opacity: 0, duration: 0.44, ease: "power2.out" },
+          atTime + 0.02
+        );
+      }
+    }
+
+    function setStaticResolvedState(idx) {
+      activateStepUI(idx);
+      panes.forEach((p, i) => {
+        p.style.opacity = i === idx ? "1" : "0";
+        p.style.visibility = i === idx ? "visible" : "hidden";
+      });
+      if (cursorEl) cursorEl.style.opacity = "0";
+      if (rippleEl) rippleEl.style.opacity = "0";
+    }
+
+    function buildMasterTimeline() {
+      if (prefersReduced || !window.gsap) {
+        setStaticResolvedState(0);
+        return;
+      }
+
+      const gsap = window.gsap;
+      syncCanvasScale();
+
+      const fills = stepBtns.map((b) => b.querySelector(".tut-step-fill"));
+      const [p0, p1, p2] = panes;
+
+      // Scene 0 nodes
+      const accPct = el("ptut-acc-pct");
+      const accBar = el("ptut-acc-bar");
+      const statusPill = el("ptut-status-pill");
+      const toast0 = el("ptut-toast-0");
+      const tDlWord = getTargetCoords("dl-word", 312, 134);
+      const tMarkDone = getTargetCoords("mark-done", 718, 392);
+
+      // Scene 1 nodes
+      const scenAcc = el("ptut-scen-acc");
+      const waBubble = el("ptut-wa-bubble");
+      const toast1 = el("ptut-toast-1");
+      const tPickAcc = getTargetCoords("pick-acc", 190, 316);
+      const tSendWa = getTargetCoords("send-wa", 698, 408);
+
+      // Scene 2 nodes
+      const fcAns = el("ptut-fc-ans");
+      const revealBtn = el("ptut-reveal-btn");
+      const masterBadge = el("ptut-master-badge");
+      const timerNum = el("ptut-timer-num");
+      const slideStatus = el("ptut-slide-status");
+      const timerBar = el("ptut-timer-bar");
+      const slideActive = el("ptut-slide-active");
+      const liveTag = el("ptut-live-tag");
+      const tRevealQa = getTargetCoords("reveal-qa", 90, 408);
+      const tPlayTimer = getTargetCoords("play-timer", 726, 152);
+
+      const tl = gsap.timeline({ repeat: -1 });
+      masterTl = tl;
+
+      // CHAPTER 0: WORD 4-4-3-3 & EXCEL TRACKER (0.00s -> 5.20s)
+      const T0 = 0;
+      tl.addLabel("step0", T0);
+      tl.call(
+        () => {
+          activateStepUI(0);
+          if (accPct) accPct.textContent = "67% siap ACC";
+          if (statusPill) {
+            statusPill.textContent = "Proses";
+            statusPill.classList.remove("is-done");
+          }
+        },
+        null,
+        T0
+      );
+      tl.set(p0, { autoAlpha: 1 }, T0);
+      tl.set([p1, p2], { autoAlpha: 0 }, T0);
+      tl.set(fills, { width: "0%" }, T0);
+      if (rippleEl) tl.set(rippleEl, { opacity: 0, scale: 0.25 }, T0);
+      if (cursorEl) tl.set(cursorEl, { opacity: 1, scale: 1, x: 170, y: 250 }, T0);
+      if (accBar) tl.set(accBar, { width: "67%" }, T0);
+      if (toast0) tl.set(toast0, { opacity: 0, y: 12, scale: 0.96 }, T0);
+
+      if (fills[0]) tl.to(fills[0], { width: "100%", duration: 5.2, ease: "none" }, T0);
+      tl.to(cursorEl, { x: tDlWord.x - 4, y: tDlWord.y - 3, duration: 0.62, ease: "power2.inOut" }, T0 + 0.16);
+      addClickPulse(tl, tDlWord, T0 + 0.80);
+
+      tl.to(cursorEl, { x: tMarkDone.x - 4, y: tMarkDone.y - 3, duration: 0.72, ease: "power2.inOut" }, T0 + 1.18);
+      addClickPulse(tl, tMarkDone, T0 + 1.92);
+      tl.call(
+        () => {
+          if (statusPill) {
+            statusPill.textContent = "Selesai";
+            statusPill.classList.add("is-done");
+          }
+          if (accPct) accPct.textContent = "100% siap ACC";
+        },
+        null,
+        T0 + 2.04
+      );
+      if (accBar) tl.to(accBar, { width: "100%", duration: 0.55, ease: "power2.out" }, T0 + 2.04);
+      if (toast0) {
+        tl.to(toast0, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)" }, T0 + 2.24);
+      }
+      tl.to(cursorEl, { x: tMarkDone.x - 118, y: tMarkDone.y - 52, duration: 0.52, ease: "power2.out" }, T0 + 2.60);
+
+      // CHAPTER 1: CHAT WA DOSEN SOPAN (5.20s -> 10.40s)
+      const T1 = 5.2;
+      tl.addLabel("step1", T1);
+      tl.call(
+        () => {
+          activateStepUI(1);
+          if (scenAcc) scenAcc.classList.remove("is-picked");
+        },
+        null,
+        T1
+      );
+      tl.set(p1, { autoAlpha: 1 }, T1);
+      tl.set([p0, p2], { autoAlpha: 0 }, T1);
+      tl.set(fills, { width: "0%" }, T1);
+      if (cursorEl) tl.set(cursorEl, { x: 185, y: 195, scale: 1 }, T1);
+      if (waBubble) tl.set(waBubble, { opacity: 0, y: 10, scale: 0.98 }, T1);
+      if (toast1) tl.set(toast1, { opacity: 0, y: 12, scale: 0.96 }, T1);
+
+      if (fills[1]) tl.to(fills[1], { width: "100%", duration: 5.2, ease: "none" }, T1);
+      tl.to(cursorEl, { x: tPickAcc.x - 4, y: tPickAcc.y - 3, duration: 0.62, ease: "power2.inOut" }, T1 + 0.16);
+      addClickPulse(tl, tPickAcc, T1 + 0.80);
+      tl.call(() => scenAcc && scenAcc.classList.add("is-picked"), null, T1 + 0.90);
+      if (waBubble) {
+        tl.to(waBubble, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" }, T1 + 0.96);
+      }
+
+      tl.to(cursorEl, { x: tSendWa.x - 4, y: tSendWa.y - 3, duration: 0.72, ease: "power2.inOut" }, T1 + 1.88);
+      addClickPulse(tl, tSendWa, T1 + 2.62);
+      if (toast1) {
+        tl.to(toast1, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)" }, T1 + 2.76);
+      }
+      tl.to(cursorEl, { x: tSendWa.x - 130, y: tSendWa.y - 48, duration: 0.52, ease: "power2.out" }, T1 + 3.05);
+
+      // CHAPTER 2: 50 KARTU FOKUS & TIMER 10 MENIT (10.40s -> 15.80s)
+      const T2 = 10.4;
+      tl.addLabel("step2", T2);
+      tl.call(
+        () => {
+          activateStepUI(2);
+          if (revealBtn) revealBtn.textContent = "Buka jawaban";
+          if (timerNum) timerNum.textContent = "05:45";
+          if (slideStatus) slideStatus.textContent = "Siap mulai latihan";
+          if (slideActive) slideActive.classList.remove("is-live");
+          if (liveTag) liveTag.textContent = "05.45 - 07.30";
+        },
+        null,
+        T2
+      );
+      tl.set(p2, { autoAlpha: 1 }, T2);
+      tl.set([p0, p1], { autoAlpha: 0 }, T2);
+      tl.set(fills, { width: "0%" }, T2);
+      if (cursorEl) tl.set(cursorEl, { x: 180, y: 240, scale: 1 }, T2);
+      if (fcAns) tl.set(fcAns, { opacity: 0, y: 8 }, T2);
+      if (masterBadge) tl.set(masterBadge, { opacity: 0.4 }, T2);
+      if (timerBar) tl.set(timerBar, { width: "42%" }, T2);
+
+      if (fills[2]) tl.to(fills[2], { width: "100%", duration: 5.4, ease: "none" }, T2);
+      tl.to(cursorEl, { x: tRevealQa.x - 4, y: tRevealQa.y - 3, duration: 0.62, ease: "power2.inOut" }, T2 + 0.16);
+      addClickPulse(tl, tRevealQa, T2 + 0.80);
+      tl.call(() => {
+        if (revealBtn) revealBtn.textContent = "Jawaban terbuka";
+      }, null, T2 + 0.90);
+      if (fcAns) tl.to(fcAns, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, T2 + 0.94);
+      if (masterBadge) tl.to(masterBadge, { opacity: 1, duration: 0.28 }, T2 + 1.08);
+
+      tl.to(cursorEl, { x: tPlayTimer.x - 4, y: tPlayTimer.y - 3, duration: 0.72, ease: "power2.inOut" }, T2 + 1.85);
+      addClickPulse(tl, tPlayTimer, T2 + 2.58);
+      tl.call(
+        () => {
+          if (slideStatus) slideStatus.textContent = "Sedang dibahas: Slide 7";
+          if (slideActive) slideActive.classList.add("is-live");
+          if (liveTag) liveTag.textContent = "Sedang bicara";
+          if (timerNum) timerNum.textContent = "05:44";
+        },
+        null,
+        T2 + 2.70
+      );
+      if (timerBar) tl.to(timerBar, { width: "50%", duration: 2.3, ease: "none" }, T2 + 2.70);
+      tl.call(() => {
+        if (timerNum) timerNum.textContent = "05:43";
+      }, null, T2 + 3.55);
+      tl.call(() => {
+        if (timerNum) timerNum.textContent = "05:42";
+      }, null, T2 + 4.40);
+      tl.to(cursorEl, { x: tPlayTimer.x - 108, y: tPlayTimer.y + 44, duration: 0.52, ease: "power2.out" }, T2 + 2.95);
+      tl.set({}, {}, 15.8);
+    }
+
+    function syncPlaybackState() {
+      syncPlayStateUI();
+      if (!masterTl) return;
+      if (prefersReduced || pausedByWorkbench || !isVisible) {
+        masterTl.pause();
+      } else {
+        masterTl.play();
+      }
+    }
+
+    function setWorkbenchPaused(paused) {
+      if (pausedByWorkbench === paused) return;
+      pausedByWorkbench = paused;
+      syncPlaybackState();
+    }
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.ptutStep) || 0;
+        pausedByWorkbench = false;
+        if (masterTl) {
+          activateStepUI(idx);
+          masterTl.play(`step${idx}`);
+          syncPlayStateUI();
+        } else {
+          setStaticResolvedState(idx);
+        }
+      });
+    });
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          syncPlaybackState();
+        },
+        { threshold: 0.15 }
+      );
+      obs.observe(showcase);
+    }
+
+    const wbEl = el("workbench");
+    if (wbEl && window.gsap && window.ScrollTrigger) {
+      window.ScrollTrigger.create({
+        trigger: wbEl,
+        start: "top 45%",
+        onEnter: () => {
+          if (!wbEl.closest(".hidden") && window.scrollY > 80) setWorkbenchPaused(true);
+        },
+        onLeaveBack: () => setWorkbenchPaused(false),
+      });
+    }
+
+    buildMasterTimeline();
+    syncPlayStateUI();
+  }
+
   function init() {
     initTheme();
     initPortalGuide();
     initPortalScrollAndMotion();
+    initProTutorialAnimation();
     initLicenseGate();
 
     const sel = el("chat-scenario");
