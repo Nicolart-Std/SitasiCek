@@ -72,7 +72,7 @@
     },
     {
       id: "tanya_metode",
-      label: "10. Menanyakan kepastian teknis sitasi atau metode analisis",
+      label: "10. Menanyakan kepastian penulisan sumber atau metode analisis",
       build: (d) =>
         `Selamat pagi ${d.dosen}.\nSaya ${d.nama} (${d.nim}). Dalam menyusun ${d.bab}, saya memohon petunjuk singkat Bapak/Ibu agar format rujukan dan langkah analisis yang saya gunakan selaras dengan standar yang Bapak/Ibu tetapkan sebelum saya melangkah ke tahap berikutnya.\n\nTerima kasih banyak Bapak/Ibu.`,
     },
@@ -165,6 +165,17 @@
   let toastTimer = null;
   let secondsLeft = 600;
   let timerInterval = null;
+  let lenisInstance = null;
+
+  function scrollToTarget(elOrSelector) {
+    const node = typeof elOrSelector === "string" ? document.querySelector(elOrSelector) : elOrSelector;
+    if (!node) return;
+    if (lenisInstance) {
+      lenisInstance.scrollTo(node, { offset: -12 });
+    } else {
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   function showToast(msg) {
     const t = el("toast");
@@ -489,6 +500,22 @@
     el("ptab-chat").classList.toggle("active", name === "chat");
     el("ptab-flashcard").classList.toggle("active", name === "flashcard");
     el("ptab-slides").classList.toggle("active", name === "slides");
+
+    const panelEl = el(`ptab-${name}`);
+    if (panelEl && window.Motion && window.Motion.animate) {
+      const targets = panelEl.querySelectorAll(".calc-inputs, .calc-output, .qa-progress-banner, .qa-toolbar, .fc-card, .slides-topbar, .slide-row");
+      if (targets.length > 0) {
+        window.Motion.animate(
+          targets,
+          { opacity: [0.45, 1], y: [10, 0] },
+          { duration: 0.28, delay: window.Motion.stagger(0.03), ease: [0.22, 1, 0.36, 1] }
+        );
+      }
+    }
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.refresh();
+    }
+
     if (updateHash) {
       try {
         history.replaceState(null, "", `#${name}`);
@@ -523,8 +550,14 @@
       });
     }
 
-    const openModal = () => el("portal-guide-modal").classList.remove("hidden");
-    const closeModal = () => el("portal-guide-modal").classList.add("hidden");
+    const openModal = () => {
+      el("portal-guide-modal").classList.remove("hidden");
+      if (lenisInstance) lenisInstance.stop();
+    };
+    const closeModal = () => {
+      el("portal-guide-modal").classList.add("hidden");
+      if (lenisInstance) lenisInstance.start();
+    };
 
     el("btn-portal-guide").addEventListener("click", openModal);
     el("btn-pguide-open").addEventListener("click", openModal);
@@ -592,6 +625,11 @@
       localStorage.setItem(LICENSE_CODE_KEY, String(code).trim().toUpperCase());
     } catch {
       // Ignore
+    }
+
+    revealWordsInScope(el("portal-protected-content"));
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.refresh();
     }
   }
 
@@ -742,9 +780,165 @@
     }
   }
 
+  function splitElementWords(node) {
+    const out = [];
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            out.push(document.createTextNode(part));
+          } else {
+            const mask = document.createElement("span");
+            mask.className = "word-mask";
+            const inner = document.createElement("span");
+            inner.className = "word-inner";
+            inner.textContent = part;
+            mask.appendChild(inner);
+            out.push(mask);
+          }
+        });
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const clone = child.cloneNode(false);
+        splitElementWords(child).forEach((sub) => clone.appendChild(sub));
+        out.push(clone);
+      }
+    });
+    return out;
+  }
+
+  function revealWordsInScope(scopeEl) {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !window.gsap || !scopeEl) return;
+    const gsap = window.gsap;
+    if (window.ScrollTrigger) {
+      gsap.registerPlugin(window.ScrollTrigger);
+    }
+
+    scopeEl.querySelectorAll("[data-word-reveal]").forEach((heading) => {
+      if (heading.closest(".hidden")) return;
+      if (heading.dataset.wordSplit !== "1") {
+        const fragments = splitElementWords(heading);
+        heading.innerHTML = "";
+        fragments.forEach((f) => heading.appendChild(f));
+        heading.dataset.wordSplit = "1";
+      }
+      if (heading.dataset.wordAnimated === "1") return;
+      heading.dataset.wordAnimated = "1";
+
+      const words = heading.querySelectorAll(".word-inner");
+      if (words.length === 0) return;
+
+      const isTopHero = Boolean(
+        heading.closest(".license-gate-band") || heading.closest(".portal-hero-band")
+      );
+      if (isTopHero || !window.ScrollTrigger) {
+        gsap.fromTo(
+          words,
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.62, stagger: 0.045, ease: "power3.out", delay: 0.06 }
+        );
+      } else {
+        gsap.fromTo(
+          words,
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.58,
+            stagger: 0.045,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: heading,
+              start: "top 98%",
+              once: true,
+            },
+          }
+        );
+      }
+    });
+  }
+
+  function initPortalScrollAndMotion() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!prefersReduced && window.Lenis) {
+      lenisInstance = new window.Lenis({
+        duration: 1.05,
+        smoothWheel: true,
+        syncTouch: false,
+      });
+      if (window.gsap && window.ScrollTrigger) {
+        lenisInstance.on("scroll", window.ScrollTrigger.update);
+        window.gsap.ticker.add((time) => {
+          lenisInstance.raf(time * 1000);
+        });
+        window.gsap.ticker.lagSmoothing(0);
+      } else {
+        const raf = (time) => {
+          lenisInstance.raf(time);
+          requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", (e) => {
+          const href = anchor.getAttribute("href");
+          if (!href || href === "#" || href === "#locked") return;
+          const target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            scrollToTarget(target);
+          }
+        });
+      });
+    }
+
+    const header = document.querySelector(".site-header");
+    const inner = document.querySelector(".header-inner");
+    const glint = document.querySelector(".glass-glint");
+    if (header && inner) {
+      const syncScrollState = () => {
+        header.classList.toggle("is-scrolled", window.scrollY > 20);
+      };
+      window.addEventListener("scroll", syncScrollState, { passive: true });
+      if (lenisInstance) lenisInstance.on("scroll", syncScrollState);
+      syncScrollState();
+
+      if (glint && !prefersReduced) {
+        inner.addEventListener("pointermove", (e) => {
+          const rect = inner.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          glint.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+          glint.style.opacity = "1";
+        });
+        inner.addEventListener("pointerleave", () => {
+          glint.style.opacity = "0";
+        });
+      }
+    }
+
+    revealWordsInScope(document.body);
+
+    if (!prefersReduced && window.Motion && window.Motion.hover) {
+      const { animate, hover } = window.Motion;
+      hover(".dl-box, .guide-step-card, .calc-inputs, .calc-output, .fc-card, .license-gate-card", (element) => {
+        animate(element, { y: -3 }, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
+        return () => {
+          animate(element, { y: 0 }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
+        };
+      });
+    }
+  }
+
   function init() {
     initTheme();
     initPortalGuide();
+    initPortalScrollAndMotion();
     initLicenseGate();
 
     const sel = el("chat-scenario");
@@ -778,12 +972,12 @@
     document.querySelectorAll("[data-mbn-ptab]").forEach((b) => {
       b.addEventListener("click", () => {
         switchPortalTab(b.dataset.mbnPtab, true);
-        el("workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        scrollToTarget("#workbench");
       });
     });
 
     el("mbn-btn-downloads").addEventListener("click", () => {
-      el("downloads-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToTarget("#downloads-section");
     });
 
     ["chat-nama", "chat-nim", "chat-dosen", "chat-bab", "chat-scenario", "chat-wa"].forEach((id) => {

@@ -799,21 +799,40 @@
 
   function initTutorialAnimation() {
     const showcase = el("tutorial-showcase");
+    const viewport = showcase ? showcase.querySelector(".tut-viewport") : null;
+    const canvas = showcase ? showcase.querySelector(".tut-canvas") : null;
+    const rippleEl = showcase ? showcase.querySelector(".tut-ripple") : null;
     const captionEl = el("tut-caption");
     const statePill = el("tut-play-state");
     const cursorEl = el("tut-cursor");
     const stepBtns = [...document.querySelectorAll(".tut-step-btn")];
     const panes = [...document.querySelectorAll(".tut-pane")];
-    if (!showcase || stepBtns.length === 0 || panes.length === 0) return;
+    if (!showcase || !viewport || !canvas || stepBtns.length === 0 || panes.length === 0) return;
+
+    const LOGICAL_WIDTH = 800;
+    let currentScale = 1;
+
+    function syncCanvasScale() {
+      const w = viewport.clientWidth || LOGICAL_WIDTH;
+      currentScale = w / LOGICAL_WIDTH;
+      canvas.style.transform = `scale(${currentScale.toFixed(5)})`;
+    }
+
+    syncCanvasScale();
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(syncCanvasScale);
+      ro.observe(viewport);
+    }
+    window.addEventListener("resize", syncCanvasScale, { passive: true });
 
     const captions = [
-      "Langkah 1: Tempel isi tulisan skripsimu di kiri dan daftar pustaka di kanan.",
-      "Langkah 2: Sistem langsung menemukan sumber yang lupa ditulis dan merapikan abjad A-Z otomatis.",
-      "Langkah 3: Klik Prompt AI pada referensi bermasalah, lalu salin perintah siap pakai ke ChatGPT.",
+      "Langkah 1: tempel isi tulisan Bab 1-5 di kiri dan daftar pustaka di kanan.",
+      "Langkah 2: sumber yang terlewat langsung ditandai, lalu daftar pustaka diurutkan A sampai Z.",
+      "Langkah 3: klik Prompt AI pada sumber yang bermasalah, lalu salin perintah siap pakai ke ChatGPT.",
     ];
 
     let activeIdx = 0;
-    let timerId = null;
+    let masterTl = null;
     let isVisible = true;
     let pausedByWorkspace = false;
     const prefersReduced =
@@ -827,76 +846,272 @@
         statePill.textContent = pausedByWorkspace
           ? "Dijeda di menu utama"
           : prefersReduced
-          ? "Mode gerak pelan"
+          ? "Mode tenang"
           : "Berjalan otomatis";
       }
     }
 
-    function setTutorialStep(idx) {
-      activeIdx = ((idx % panes.length) + panes.length) % panes.length;
+    function activateStepUI(idx) {
+      activeIdx = idx;
       stepBtns.forEach((b, i) => {
-        const active = i === activeIdx;
-        b.classList.remove("is-running");
-        void b.offsetWidth;
+        const active = i === idx;
         b.classList.toggle("active", active);
-        if (active && !prefersReduced) b.classList.add("is-running");
         b.setAttribute("aria-selected", active ? "true" : "false");
       });
-
       panes.forEach((p, i) => {
-        const active = i === activeIdx;
-        p.classList.remove("is-animating");
-        p.classList.toggle("active", active);
-        if (active) {
-          void p.offsetWidth;
-          p.classList.add("is-animating");
-        }
+        p.classList.toggle("active", i === idx);
       });
+      if (captionEl) captionEl.textContent = captions[idx] || "";
+    }
 
-      if (captionEl) captionEl.textContent = captions[activeIdx] || "";
+    function getTargetCoords(targetKey, fallbackX, fallbackY) {
+      const target = canvas.querySelector(`[data-tut-target="${targetKey}"]`);
+      if (!target) return { x: fallbackX, y: fallbackY, el: null };
+      const cRect = canvas.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const s = currentScale || 1;
+      if (cRect.width > 0 && tRect.width > 0) {
+        const cx = (tRect.left - cRect.left + tRect.width * 0.5) / s;
+        const cy = (tRect.top - cRect.top + tRect.height * 0.54) / s;
+        return { x: cx, y: cy, el: target };
+      }
+      return { x: fallbackX, y: fallbackY, el: target };
+    }
+
+    function addClickPulse(tl, coords, atTime) {
+      if (!window.gsap) return;
       if (cursorEl) {
-        cursorEl.dataset.step = String(activeIdx);
-        cursorEl.classList.remove("is-animating");
-        void cursorEl.offsetWidth;
-        if (!prefersReduced) cursorEl.classList.add("is-animating");
+        tl.to(cursorEl, { scale: 0.88, duration: 0.09, ease: "power2.in" }, atTime);
+        tl.to(cursorEl, { scale: 1, duration: 0.16, ease: "back.out(2)" }, atTime + 0.09);
       }
-      syncPlayStateUI();
+      if (coords.el) {
+        tl.to(coords.el, { scale: 0.92, duration: 0.09, ease: "power2.in" }, atTime);
+        tl.to(coords.el, { scale: 1, duration: 0.18, ease: "back.out(2)" }, atTime + 0.09);
+      }
+      if (rippleEl) {
+        tl.set(rippleEl, { x: coords.x, y: coords.y, scale: 0.25, opacity: 0.9 }, atTime);
+        tl.to(
+          rippleEl,
+          { scale: 1.55, opacity: 0, duration: 0.44, ease: "power2.out" },
+          atTime + 0.02
+        );
+      }
     }
 
-    function stopAuto() {
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
+    function setStaticResolvedState(idx) {
+      activateStepUI(idx);
+      panes.forEach((p, i) => {
+        p.style.opacity = i === idx ? "1" : "0";
+        p.style.visibility = i === idx ? "visible" : "hidden";
+      });
+      if (cursorEl) cursorEl.style.opacity = "0";
+      if (rippleEl) rippleEl.style.opacity = "0";
+      const pane = panes[idx];
+      if (!pane) return;
+      if (idx === 0) {
+        pane.querySelectorAll(".tc-placeholder").forEach((n) => (n.style.opacity = "0"));
+        pane.querySelectorAll(".tc-line, .tc-card-foot").forEach((n) => {
+          n.style.opacity = "1";
+          n.style.transform = "none";
+        });
+      } else if (idx === 1) {
+        const ring = pane.querySelector(".tc-ring-fill");
+        if (ring) {
+          ring.style.strokeDasharray = "106.81";
+          ring.style.strokeDashoffset = "35.25";
+        }
+        const badge = pane.querySelector(".tc-done-badge");
+        if (badge) badge.style.opacity = "1";
+      } else if (idx === 2) {
+        const txt = pane.querySelector(".tc-prompt-text");
+        const toast = pane.querySelector(".tc-toast");
+        if (txt) txt.style.opacity = "1";
+        if (toast) toast.style.opacity = "1";
       }
     }
 
-    function startAuto() {
-      stopAuto();
+    function buildMasterTimeline() {
+      if (prefersReduced || !window.gsap) {
+        setStaticResolvedState(0);
+        return;
+      }
+
+      const gsap = window.gsap;
+      syncCanvasScale();
+
+      const fills = stepBtns.map((b) => b.querySelector(".tut-step-fill"));
+      const p0 = panes[0];
+      const p1 = panes[1];
+      const p2 = panes[2];
+
+      const phA = p0.querySelector('[data-tut-ph="a"]');
+      const phB = p0.querySelector('[data-tut-ph="b"]');
+      const linesA = p0.querySelectorAll('[data-tut-lines="a"] .tc-line');
+      const linesB = p0.querySelectorAll('[data-tut-lines="b"] .tc-line');
+      const foots0 = p0.querySelectorAll(".tc-card-foot");
+      const tA = getTargetCoords("paste-a", 342, 86);
+      const tB = getTargetCoords("paste-b", 734, 86);
+
+      const stats1 = p1.querySelectorAll(".tc-stat");
+      const ring1 = p1.querySelector(".tc-ring-fill");
+      const findings1 = p1.querySelectorAll(".tc-finding");
+      const rowSiregar = p1.querySelector('[data-az="siregar"]');
+      const rowSantoso = p1.querySelector('[data-az="santoso"]');
+      const rowBi = p1.querySelector('[data-az="bi"]');
+      const badge1 = p1.querySelector(".tc-done-badge");
+      const tSort = getTargetCoords("sort", 718, 198);
+      const stepH =
+        rowSiregar && rowSantoso
+          ? Math.max(36, rowSantoso.offsetTop - rowSiregar.offsetTop)
+          : 48;
+      const circ = 106.81;
+
+      const promptBox = p2.querySelector(".tc-prompt-box");
+      const promptText = p2.querySelector(".tc-prompt-text");
+      const toast2 = p2.querySelector(".tc-toast");
+      const tPrompt = getTargetCoords("prompt", 336, 134);
+      const tCopy = getTargetCoords("copy", 718, 412);
+
+      const tl = gsap.timeline({ repeat: -1 });
+      masterTl = tl;
+
+      // CHAPTER 0: TEMPEL (0.00s -> 5.00s)
+      const T0 = 0;
+      tl.addLabel("step0", T0);
+      tl.call(() => activateStepUI(0), null, T0);
+      tl.set(p0, { autoAlpha: 1 }, T0);
+      tl.set([p1, p2], { autoAlpha: 0 }, T0);
+      tl.set(fills, { width: "0%" }, T0);
+      if (rippleEl) tl.set(rippleEl, { opacity: 0, scale: 0.25 }, T0);
+      if (cursorEl) tl.set(cursorEl, { opacity: 1, scale: 1, x: 210, y: 215 }, T0);
+      tl.set([phA, phB], { opacity: 1 }, T0);
+      tl.set([linesA, linesB], { opacity: 0, y: 8 }, T0);
+      tl.set(foots0, { opacity: 0, y: 4 }, T0);
+
+      if (fills[0]) tl.to(fills[0], { width: "100%", duration: 5.0, ease: "none" }, T0);
+      tl.to(cursorEl, { x: tA.x - 4, y: tA.y - 3, duration: 0.62, ease: "power2.inOut" }, T0 + 0.14);
+      addClickPulse(tl, tA, T0 + 0.78);
+      tl.to(phA, { opacity: 0, duration: 0.18, ease: "power1.out" }, T0 + 0.88);
+      tl.to(linesA, { opacity: 1, y: 0, duration: 0.34, stagger: 0.11, ease: "power3.out" }, T0 + 0.94);
+      if (foots0[0]) tl.to(foots0[0], { opacity: 1, y: 0, duration: 0.28 }, T0 + 1.24);
+
+      tl.to(cursorEl, { x: tB.x - 4, y: tB.y - 3, duration: 0.68, ease: "power2.inOut" }, T0 + 1.72);
+      addClickPulse(tl, tB, T0 + 2.42);
+      tl.to(phB, { opacity: 0, duration: 0.18, ease: "power1.out" }, T0 + 2.52);
+      tl.to(linesB, { opacity: 1, y: 0, duration: 0.34, stagger: 0.11, ease: "power3.out" }, T0 + 2.58);
+      if (foots0[1]) tl.to(foots0[1], { opacity: 1, y: 0, duration: 0.28 }, T0 + 2.88);
+      tl.to(cursorEl, { x: tB.x - 36, y: tB.y + 62, duration: 0.55, ease: "power2.out" }, T0 + 3.25);
+
+      // CHAPTER 1: CEK & URUTKAN A-Z (5.00s -> 10.20s)
+      const T1 = 5.0;
+      tl.addLabel("step1", T1);
+      tl.call(() => activateStepUI(1), null, T1);
+      tl.set(p1, { autoAlpha: 1 }, T1);
+      tl.set([p0, p2], { autoAlpha: 0 }, T1);
+      tl.set(fills, { width: "0%" }, T1);
+      if (cursorEl) tl.set(cursorEl, { x: 420, y: 275, scale: 1 }, T1);
+      tl.set(stats1, { opacity: 0, y: 8 }, T1);
+      if (ring1) tl.set(ring1, { strokeDasharray: circ, strokeDashoffset: circ }, T1);
+      tl.set(findings1, { opacity: 0, x: -6 }, T1);
+      tl.set([rowSiregar, rowSantoso, rowBi], { y: 0, scale: 1 }, T1);
+      if (rowBi) {
+        tl.set(rowBi, { backgroundColor: "#f7f9fc", borderColor: "rgba(23, 25, 28, 0.08)" }, T1);
+      }
+      if (badge1) tl.set(badge1, { opacity: 0, y: 6, scale: 0.96 }, T1);
+
+      if (fills[1]) tl.to(fills[1], { width: "100%", duration: 5.2, ease: "none" }, T1);
+      tl.to(stats1, { opacity: 1, y: 0, duration: 0.36, stagger: 0.08, ease: "power3.out" }, T1 + 0.08);
+      if (ring1) {
+        tl.to(ring1, { strokeDashoffset: circ * 0.33, duration: 0.75, ease: "power2.out" }, T1 + 0.16);
+      }
+      tl.to(findings1, { opacity: 1, x: 0, duration: 0.32, stagger: 0.09, ease: "power2.out" }, T1 + 0.34);
+
+      tl.to(cursorEl, { x: tSort.x - 4, y: tSort.y - 3, duration: 0.66, ease: "power2.inOut" }, T1 + 1.12);
+      addClickPulse(tl, tSort, T1 + 1.80);
+
+      if (rowBi && rowSiregar && rowSantoso) {
+        tl.to(rowBi, { y: -2 * stepH, duration: 0.58, ease: "power3.inOut" }, T1 + 1.94);
+        tl.to(rowSiregar, { y: 2 * stepH, duration: 0.58, ease: "power3.inOut" }, T1 + 1.94);
+        tl.to(
+          rowSantoso,
+          { scale: 1.015, duration: 0.28, yoyo: true, repeat: 1, ease: "sine.inOut" },
+          T1 + 1.96
+        );
+        tl.to(
+          rowBi,
+          { backgroundColor: "#e8f5ef", borderColor: "rgba(15, 92, 67, 0.32)", duration: 0.25 },
+          T1 + 2.46
+        );
+      }
+      if (badge1) {
+        tl.to(badge1, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.6)" }, T1 + 2.52);
+      }
+      tl.to(cursorEl, { x: tSort.x - 44, y: tSort.y + 72, duration: 0.55, ease: "power2.out" }, T1 + 2.75);
+
+      // CHAPTER 2: MINTA BANTUAN AI (10.20s -> 15.40s)
+      const T2 = 10.2;
+      tl.addLabel("step2", T2);
+      tl.call(() => activateStepUI(2), null, T2);
+      tl.set(p2, { autoAlpha: 1 }, T2);
+      tl.set([p0, p1], { autoAlpha: 0 }, T2);
+      tl.set(fills, { width: "0%" }, T2);
+      if (cursorEl) tl.set(cursorEl, { x: 195, y: 260, scale: 1 }, T2);
+      if (promptText) tl.set(promptText, { opacity: 0, y: 8 }, T2);
+      if (promptBox) {
+        tl.set(promptBox, { backgroundColor: "#f8f9fc", borderColor: "rgba(23, 25, 28, 0.08)" }, T2);
+      }
+      if (toast2) tl.set(toast2, { opacity: 0, y: 12, scale: 0.96 }, T2);
+
+      if (fills[2]) tl.to(fills[2], { width: "100%", duration: 5.2, ease: "none" }, T2);
+      tl.to(cursorEl, { x: tPrompt.x - 4, y: tPrompt.y - 3, duration: 0.62, ease: "power2.inOut" }, T2 + 0.16);
+      addClickPulse(tl, tPrompt, T2 + 0.80);
+      if (promptBox) {
+        tl.to(
+          promptBox,
+          { backgroundColor: "#fcfaff", borderColor: "rgba(81, 43, 120, 0.3)", duration: 0.25 },
+          T2 + 0.92
+        );
+      }
+      if (promptText) {
+        tl.to(promptText, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, T2 + 0.96);
+      }
+
+      tl.to(cursorEl, { x: tCopy.x - 4, y: tCopy.y - 3, duration: 0.72, ease: "power2.inOut" }, T2 + 1.88);
+      addClickPulse(tl, tCopy, T2 + 2.62);
+      if (toast2) {
+        tl.to(toast2, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)" }, T2 + 2.76);
+      }
+      tl.to(cursorEl, { x: tCopy.x - 118, y: tCopy.y - 46, duration: 0.52, ease: "power2.out" }, T2 + 3.05);
+      tl.set({}, {}, 15.4);
+    }
+
+    function syncPlaybackState() {
       syncPlayStateUI();
-      if (prefersReduced || !isVisible || pausedByWorkspace) return;
-      timerId = setInterval(() => {
-        setTutorialStep((activeIdx + 1) % panes.length);
-      }, 4800);
+      if (!masterTl) return;
+      if (prefersReduced || pausedByWorkspace || !isVisible) {
+        masterTl.pause();
+      } else {
+        masterTl.play();
+      }
     }
 
     function setWorkspacePaused(paused) {
       if (pausedByWorkspace === paused) return;
       pausedByWorkspace = paused;
-      if (paused) {
-        stopAuto();
-        syncPlayStateUI();
-      } else {
-        setTutorialStep(activeIdx);
-        startAuto();
-      }
+      syncPlaybackState();
     }
 
     stepBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.tutStep) || 0;
         pausedByWorkspace = false;
-        setTutorialStep(idx);
-        startAuto();
+        if (masterTl) {
+          activateStepUI(idx);
+          masterTl.play(`step${idx}`);
+          syncPlayStateUI();
+        } else {
+          setStaticResolvedState(idx);
+        }
       });
     });
 
@@ -904,13 +1119,7 @@
       const obs = new IntersectionObserver(
         (entries) => {
           isVisible = Boolean(entries[0] && entries[0].isIntersecting);
-          if (isVisible && !pausedByWorkspace) {
-            setTutorialStep(activeIdx);
-            startAuto();
-          } else {
-            stopAuto();
-            syncPlayStateUI();
-          }
+          syncPlaybackState();
         },
         { threshold: 0.15 }
       );
@@ -938,8 +1147,8 @@
       );
     }
 
-    setTutorialStep(0);
-    startAuto();
+    buildMasterTimeline();
+    syncPlayStateUI();
   }
 
   function initLenisScroll() {
@@ -1045,7 +1254,7 @@
             ease: "power3.out",
             scrollTrigger: {
               trigger: heading,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -1061,7 +1270,7 @@
     const { animate, inView, hover, stagger } = window.Motion;
 
     const entranceGroups = [
-      { container: ".tutorial-stage", items: ".tut-artifact" },
+      { container: ".tut-steps-bar", items: ".tut-step-btn" },
       { container: ".editor-grid", items: ".field-card" },
       { container: ".pro-spotlight-band", items: ".kit-list > div, .band-action" },
       { container: ".faq-list", items: ".faq-item" },
@@ -1078,8 +1287,8 @@
           if (cards.length > 0) {
             animate(
               cards,
-              { opacity: [0.35, 1], y: [14, 0] },
-              { duration: 0.34, delay: stagger(0.04), ease: [0.22, 1, 0.36, 1] }
+              { opacity: [0.82, 1], y: [12, 0] },
+              { duration: 0.32, delay: stagger(0.035), ease: [0.22, 1, 0.36, 1] }
             );
           }
         },
@@ -1088,7 +1297,7 @@
     });
 
     const hoverSelectors = [
-      ".tut-artifact",
+      ".tut-step-btn",
       ".field-card",
       ".stat-cell.interactive",
       ".prompt-card",

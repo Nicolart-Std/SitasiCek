@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap"
     rel="stylesheet"
     referrerpolicy="no-referrer"
   />
@@ -79,11 +79,11 @@
         </button>
 
         <button type="button" id="btn-theme-toggle" class="header-icon-btn" aria-label="Ubah mode terang atau gelap" aria-pressed="false">
-          <svg id="theme-ico-sun" class="svg-ico svg-ico-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg id="theme-ico-sun" class="svg-ico svg-ico-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
-          <svg id="theme-ico-moon" class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg id="theme-ico-moon" class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
           <span id="theme-label" class="sr-only">Gelap</span>
@@ -97,150 +97,228 @@
   </header>
 
   <main id="main">
-    <!-- EDITORIAL HERO -->
+    <!-- EDITORIAL HERO (WARM IVORY) -->
     <section class="hero-editorial">
       <div class="container hero-centered">
+        <span class="hero-eyebrow">Alat bantu skripsi mahasiswa Indonesia</span>
         <h1 data-word-reveal>Rapikan daftar pustaka dan sampel skripsi, <em>tanpa ribet</em></h1>
         <p class="hero-lede">
-          Tempel tulisan dan daftar pustakamu untuk cek sumber yang lupa ditulis, urutkan A-Z otomatis, hitung sampel Bab 3, atau salin prompt siap pakai ke ChatGPT.
+          Tempel tulisan dan daftar pustakamu. Dalam hitungan detik kamu tahu sumber mana yang lupa ditulis, mana yang perlu diurutkan A sampai Z, dan berapa sampel Bab 3 yang dibutuhkan.
         </p>
 
         <div class="hero-cta-row">
-          <a href="#workspace" class="btn btn-primary">Mulai cek sekarang</a>
-          <button type="button" id="btn-hero-try-sample" class="btn btn-ghost">Muat contoh skripsi</button>
+          <a href="#workspace" class="btn btn-primary btn-lg">Mulai cek sekarang</a>
+          <button type="button" id="btn-hero-try-sample" class="btn btn-ghost btn-lg">Coba pakai contoh</button>
         </div>
+
+        <ul class="hero-facts" aria-label="Keunggulan SitasiCek">
+          <li>
+            <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            Gratis, tanpa daftar akun
+          </li>
+          <li>
+            <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            Hasil langsung muncul
+          </li>
+          <li>
+            <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            Nyaman dipakai di HP
+          </li>
+        </ul>
       </div>
     </section>
 
     <!-- TUTORIAL INTERAKTIF (BAND BIRU LANGIT) -->
     <section id="tutorial-section" class="tutorial-band">
-      <div class="container">
-        <div class="section-head-split">
-          <h2 data-word-reveal>Lihat cara kerjanya <em>dalam 3 langkah</em></h2>
-          <span id="tut-play-state" class="tut-state-pill">Berjalan otomatis</span>
-        </div>
+      <div class="container tut-layout">
+        <div class="tut-intro">
+          <span class="section-kicker">Cara kerja</span>
+          <h2 data-word-reveal>Tiga langkah, <em>tanpa belajar dulu</em></h2>
+          <p class="section-lede">Tonton sebentar cara memakainya, atau klik tiap langkah di bawah untuk melihat perbedaannya.</p>
 
-        <div id="tutorial-showcase" class="tutorial-stage" aria-label="Animasi tutorial cara memakai SitasiCek">
           <div class="tut-steps-bar" role="tablist" aria-label="Langkah tutorial">
             <button type="button" class="tut-step-btn active" data-tut-step="0" role="tab" aria-selected="true">
-              <span class="tut-step-text">1. Tempel tulisan &amp; daftar pustaka</span>
+              <span class="tut-step-num">1</span>
+              <span class="tut-step-body">
+                <span class="tut-step-text">Tempel tulisan</span>
+                <span class="tut-step-desc">Salin Bab 1-5 dan daftar pustaka dari Word, lalu tempel.</span>
+              </span>
               <span class="tut-step-progress"><i class="tut-step-fill"></i></span>
             </button>
             <button type="button" class="tut-step-btn" data-tut-step="1" role="tab" aria-selected="false">
-              <span class="tut-step-text">2. Cek sumber &amp; urutkan A-Z</span>
+              <span class="tut-step-num">2</span>
+              <span class="tut-step-body">
+                <span class="tut-step-text">Cek dan urutkan</span>
+                <span class="tut-step-desc">Sumber yang terlewat langsung ditandai, daftar pustaka rapi A-Z.</span>
+              </span>
               <span class="tut-step-progress"><i class="tut-step-fill"></i></span>
             </button>
             <button type="button" class="tut-step-btn" data-tut-step="2" role="tab" aria-selected="false">
-              <span class="tut-step-text">3. Salin hasil atau Prompt AI</span>
+              <span class="tut-step-num">3</span>
+              <span class="tut-step-body">
+                <span class="tut-step-text">Minta bantuan AI</span>
+                <span class="tut-step-desc">Salin prompt siap pakai untuk ChatGPT atau Claude.</span>
+              </span>
               <span class="tut-step-progress"><i class="tut-step-fill"></i></span>
             </button>
           </div>
 
-          <div class="tut-viewport">
-            <!-- Animated Cursor Bubble (Steep signature motif) -->
-            <div id="tut-cursor" class="tut-cursor" aria-hidden="true">
-              <span class="tut-avatar-circle">MH</span>
-              <svg class="tut-pointer-svg" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M5 3l14 9-6.5 1.8L10 20 5 3z" />
-              </svg>
-            </div>
-
-            <!-- SCENE 0: TEMPEL TULISAN & DAFTAR PUSTAKA -->
-            <div id="tut-pane-0" class="tut-pane active is-animating">
-              <div class="tut-artifacts-pair">
-                <div class="tut-artifact">
-                  <div class="tut-art-head">
-                    <span class="tut-art-title">Isi tulisan (Bab 1-5)</span>
-                    <span class="tut-mock-btn tut-btn-paste-a">Tempel tulisan</span>
-                  </div>
-                  <div class="tut-lines">
-                    <div class="tut-line l1">Transformasi QRIS meningkat pesat <b>(Bank Indonesia, 2024)</b>.</div>
-                    <div class="tut-line l2">Menurut <b>Pratama dkk. (2023)</b>, transaksi harian lebih lancar.</div>
-                    <div class="tut-line l3">Literasi keuangan penting bagi usaha mikro <b>(Santoso, 2022)</b>.</div>
-                  </div>
-                </div>
-
-                <div class="tut-artifact">
-                  <div class="tut-art-head">
-                    <span class="tut-art-title">Daftar pustaka</span>
-                    <span class="tut-mock-btn tut-btn-paste-b">Tempel daftar pustaka</span>
-                  </div>
-                  <div class="tut-lines">
-                    <div class="tut-line r1">Siregar, T. (2019). Manajemen Ritel Tradisional.</div>
-                    <div class="tut-line r2">Santoso, B. (2022). Literasi Keuangan Mikro.</div>
-                    <div class="tut-line r3">Andini, R. (2024). Ekonomi Digital Mahasiswa.</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- SCENE 1: CEK SUMBER & URUTKAN A-Z -->
-            <div id="tut-pane-1" class="tut-pane">
-              <div class="tut-artifacts-pair">
-                <div class="tut-artifact tut-stat-artifact">
-                  <div class="tut-stat-top">
-                    <div>
-                      <span class="tut-kicker-muted">Hasil pencocokan</span>
-                      <div class="tut-big-metric">83% cocok</div>
-                      <span class="tut-delta-note">1 sumber lupa masuk daftar pustaka</span>
-                    </div>
-                    <svg class="tut-mini-ring" viewBox="0 0 44 44" aria-hidden="true">
-                      <circle class="tut-ring-track" cx="22" cy="22" r="17" />
-                      <circle class="tut-ring-stroke" cx="22" cy="22" r="17" />
-                    </svg>
-                  </div>
-                  <div class="tut-issue-chip">
-                    <span class="tut-chip-dot"></span>
-                    <span>Pratama dkk. (2023) belum ada di daftar pustaka</span>
-                  </div>
-                </div>
-
-                <div class="tut-artifact">
-                  <div class="tut-art-head">
-                    <span class="tut-art-title">Urutan abjad A-Z</span>
-                    <span class="tut-mock-pill-dark">Urutkan A-Z</span>
-                  </div>
-                  <div class="tut-az-stage">
-                    <div class="tut-az-row az-siregar"><span>Siregar, T. (2019)</span><small>S</small></div>
-                    <div class="tut-az-row az-santoso"><span>Santoso, B. (2022)</span><small>S</small></div>
-                    <div class="tut-az-row az-andini"><span>Andini, R. (2024)</span><small>A</small></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- SCENE 2: BANTU PROMPT AI COMPOSER -->
-            <div id="tut-pane-2" class="tut-pane">
-              <div class="tut-composer-wrap">
-                <div class="tut-artifact tut-composer-card">
-                  <div class="tut-composer-issue">
-                    <span>Siregar (2019) sudah lewat 5 tahun</span>
-                    <span class="tut-mock-btn tut-prompt-trigger">Prompt AI</span>
-                  </div>
-                  <div class="tut-composer-field">
-                    <div class="tut-composer-typed">
-                      "Bantu carikan 5 kata kunci jurnal terbaru (2022-2026) pengganti Siregar (2019) tentang ritel tradisional..."
-                    </div>
-                    <div class="tut-composer-foot">
-                      <span class="tut-composer-icons">@ &nbsp; i</span>
-                      <span class="tut-send-circle" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M5 12h14" />
-                          <path d="m12 5 7 7-7 7" />
-                        </svg>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="tut-copied-float">Tersalin, siap tempel ke ChatGPT</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="tut-footer-bar">
-            <p id="tut-caption" class="tut-caption">Langkah 1: Cukup tempel isi bab skripsimu di kiri dan daftar pustaka di kanan.</p>
+          <div class="tut-meta-row">
+            <span id="tut-play-state" class="tut-state-pill">Berjalan otomatis</span>
             <a href="#workspace" class="text-link-arrow">Langsung coba sendiri &rarr;</a>
           </div>
+        </div>
+
+        <div class="tut-stage-col">
+          <div id="tutorial-showcase" class="tutorial-stage" aria-label="Animasi tutorial cara memakai SitasiCek">
+            <div class="tut-viewport">
+              <div class="tut-canvas" aria-hidden="true">
+                <div class="tc-chrome">
+                  <span class="tc-dots"><i></i><i></i><i></i></span>
+                  <span class="tc-url">nicolart-std.github.io/SitasiCek</span>
+                  <span class="tc-chrome-pill">Pratinjau langsung</span>
+                </div>
+
+                <div class="tc-body">
+                  <!-- SCENE 0: TEMPEL -->
+                  <div id="tut-pane-0" class="tut-pane active">
+                    <div class="tc-card tc-col-left tc-full">
+                      <div class="tc-card-head">
+                        <span class="tc-title">Isi tulisan (Bab 1-5)</span>
+                        <span class="tc-btn" data-tut-target="paste-a">Tempel</span>
+                      </div>
+                      <div class="tc-placeholder" data-tut-ph="a">Klik Tempel untuk memasukkan isi skripsimu...</div>
+                      <div class="tc-lines" data-tut-lines="a">
+                        <div class="tc-line">Transaksi QRIS naik pesat <mark>(Bank Indonesia, 2024)</mark>.</div>
+                        <div class="tc-line">Menurut <mark>Pratama dkk. (2023)</mark>, kasir jadi lebih cepat.</div>
+                        <div class="tc-line">Literasi keuangan usaha penting <mark>(Santoso, 2022)</mark>.</div>
+                      </div>
+                      <div class="tc-card-foot">
+                        <span>3 sumber terdeteksi di tulisan</span>
+                        <span class="tc-foot-pill">Bab 1-2</span>
+                      </div>
+                    </div>
+
+                    <div class="tc-card tc-col-right tc-full">
+                      <div class="tc-card-head">
+                        <span class="tc-title">Daftar pustaka</span>
+                        <span class="tc-btn" data-tut-target="paste-b">Tempel</span>
+                      </div>
+                      <div class="tc-placeholder" data-tut-ph="b">Satu sumber per baris...</div>
+                      <div class="tc-lines" data-tut-lines="b">
+                        <div class="tc-line">Siregar, T. (2019). Manajemen Ritel Tradisional.</div>
+                        <div class="tc-line">Santoso, B. (2022). Literasi Keuangan Mikro.</div>
+                        <div class="tc-line">Bank Indonesia. (2024). Laporan Pembayaran QRIS.</div>
+                      </div>
+                      <div class="tc-card-foot">
+                        <span>3 baris daftar pustaka</span>
+                        <span class="tc-foot-pill">Siap dicek</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SCENE 1: CEK & URUTKAN -->
+                  <div id="tut-pane-1" class="tut-pane">
+                    <div class="tc-stats">
+                      <div class="tc-stat">
+                        <svg class="tc-ring" viewBox="0 0 44 44">
+                          <circle class="tc-ring-track" cx="22" cy="22" r="17" />
+                          <circle class="tc-ring-fill" cx="22" cy="22" r="17" />
+                        </svg>
+                        <div class="tc-stat-copy"><b class="tc-stat-num">67%</b><span>Sudah cocok</span></div>
+                      </div>
+                      <div class="tc-stat tc-stat-red">
+                        <div class="tc-stat-copy"><b class="tc-stat-num">1</b><span>Lupa masuk daftar pustaka</span></div>
+                      </div>
+                      <div class="tc-stat tc-stat-amber">
+                        <div class="tc-stat-copy"><b class="tc-stat-num">1</b><span>Tidak dipakai di tulisan</span></div>
+                      </div>
+                    </div>
+
+                    <div class="tc-card tc-col-left tc-lower">
+                      <div class="tc-card-head">
+                        <span class="tc-title">Temuan pemeriksaan</span>
+                        <span class="tc-tag tc-tag-warn">2 catatan</span>
+                      </div>
+                      <div class="tc-finding tc-finding-red">
+                        <span class="tc-dot"></span>
+                        <div><b>Pratama dkk. (2023)</b><span>Ada di tulisan, belum di daftar pustaka</span></div>
+                      </div>
+                      <div class="tc-finding tc-finding-amber">
+                        <span class="tc-dot"></span>
+                        <div><b>Siregar, T. (2019)</b><span>Tidak dipakai di tulisan &amp; lewat 5 tahun</span></div>
+                      </div>
+                      <div class="tc-finding tc-finding-green">
+                        <span class="tc-dot"></span>
+                        <div><b>Bank Indonesia (2024) &amp; Santoso (2022)</b><span>Sudah cocok di tulisan dan daftar pustaka</span></div>
+                      </div>
+                    </div>
+
+                    <div class="tc-card tc-col-right tc-lower">
+                      <div class="tc-card-head">
+                        <span class="tc-title">Urutan daftar pustaka</span>
+                        <span class="tc-btn tc-btn-dark" data-tut-target="sort">Urutkan A-Z</span>
+                      </div>
+                      <div class="tc-az">
+                        <div class="tc-az-row" data-az="siregar"><span>Siregar, T. (2019). Manajemen Ritel</span><small>S</small></div>
+                        <div class="tc-az-row" data-az="santoso"><span>Santoso, B. (2022). Literasi Keuangan</span><small>S</small></div>
+                        <div class="tc-az-row" data-az="bi"><span>Bank Indonesia. (2024). Laporan QRIS</span><small>B</small></div>
+                      </div>
+                      <div class="tc-done-badge">Sudah urut abjad A sampai Z</div>
+                    </div>
+                  </div>
+
+                  <!-- SCENE 2: PROMPT AI -->
+                  <div id="tut-pane-2" class="tut-pane">
+                    <div class="tc-card tc-col-left tc-full">
+                      <div class="tc-card-head">
+                        <span class="tc-title">Perlu bantuan AI?</span>
+                        <span class="tc-tag">1 klik</span>
+                      </div>
+                      <div class="tc-finding tc-finding-amber tc-finding-action">
+                        <span class="tc-dot"></span>
+                        <div><b>Siregar, T. (2019)</b><span>Jurnal lewat batas 5 tahun</span></div>
+                        <span class="tc-btn tc-btn-plum" data-tut-target="prompt">Prompt AI</span>
+                      </div>
+                      <div class="tc-finding tc-finding-red tc-finding-action">
+                        <span class="tc-dot"></span>
+                        <div><b>Pratama dkk. (2023)</b><span>Belum ada di daftar pustaka</span></div>
+                        <span class="tc-btn tc-btn-subtle">Prompt AI</span>
+                      </div>
+                      <div class="tc-helper-tip">
+                        Tidak perlu pusing merangkai kata. Kalimat perintah untuk ChatGPT atau Claude langsung disiapkan sesuai masalahnya.
+                      </div>
+                    </div>
+
+                    <div class="tc-card tc-col-right tc-full tc-composer">
+                      <div class="tc-card-head">
+                        <span class="tc-title">Prompt siap salin</span>
+                        <span class="tc-tag">ChatGPT / Claude</span>
+                      </div>
+                      <div class="tc-prompt-box">
+                        <p class="tc-prompt-text">Tolong bantu carikan 5 kata kunci jurnal terbaru (2022-2026) di Google Scholar atau SINTA untuk mengganti referensi Siregar (2019) tentang manajemen ritel tradisional, beserta contoh kalimat kutipan Bab 2. Jangan mengarang judul palsu.</p>
+                      </div>
+                      <div class="tc-composer-foot">
+                        <span class="tc-composer-hint">Siap ditempel ke chat AI</span>
+                        <span class="tc-btn tc-btn-dark" data-tut-target="copy">Salin prompt</span>
+                      </div>
+                    </div>
+
+                    <div class="tc-toast">Prompt tersalin, tinggal tempel ke ChatGPT</div>
+                  </div>
+                </div>
+
+                <span class="tut-ripple"></span>
+                <div id="tut-cursor" class="tut-cursor">
+                  <svg class="tut-pointer-svg" viewBox="0 0 24 24">
+                    <path d="M4 2.5 19.5 11.7l-6.9 1.6-3.3 6.6z" />
+                  </svg>
+                  <span class="tut-cursor-label">Kamu</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p id="tut-caption" class="tut-caption">Langkah 1: tempel isi tulisan di kiri dan daftar pustaka di kanan.</p>
         </div>
       </div>
     </section>
@@ -249,39 +327,39 @@
     <section id="workspace" class="workspace-band">
       <div class="container main-shell">
         <div class="workspace-head">
-          <h2 data-word-reveal>Ruang kerja <em>skripsimu</em></h2>
-          <nav class="tab-bar" role="tablist" aria-label="Menu alat skripsi">
-            <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-tab="audit">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-                <rect x="9" y="3" width="6" height="4" rx="1" />
-                <path d="m9 14 2 2 4-4" />
-              </svg>
-              Cek sumber
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="usia">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 3" />
-              </svg>
-              Jurnal &amp; A-Z
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="sampel">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <rect x="4" y="2" width="16" height="20" rx="2" />
-                <path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8" />
-              </svg>
-              Sampel Bab 3
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="prompt">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                <path d="M8 9h8M8 13h5" />
-              </svg>
-              Bantu Prompt AI
-            </button>
-          </nav>
+          <div class="workspace-head-copy">
+            <span class="section-kicker">Ruang kerja</span>
+            <h2 data-word-reveal>Cek skripsimu <em>di sini</em></h2>
+            <p class="section-lede">Pilih alat yang kamu butuhkan. Hasil muncul otomatis begitu teks ditempel, dan tulisanmu tetap tersimpan di browser kalau halaman tidak sengaja tertutup.</p>
+          </div>
         </div>
+
+        <nav class="tab-bar" role="tablist" aria-label="Menu alat skripsi">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-tab="audit">
+            <span class="tab-ico tab-ico-audit" aria-hidden="true">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg>
+            </span>
+            <span class="tab-copy"><span class="tab-label">Cek sumber</span><span class="tab-sub">Tulisan vs daftar pustaka</span></span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="usia">
+            <span class="tab-ico tab-ico-usia" aria-hidden="true">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>
+            </span>
+            <span class="tab-copy"><span class="tab-label">Jurnal &amp; A-Z</span><span class="tab-sub">Usia jurnal dan abjad</span></span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="sampel">
+            <span class="tab-ico tab-ico-sampel" aria-hidden="true">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8" /></svg>
+            </span>
+            <span class="tab-copy"><span class="tab-label">Sampel Bab 3</span><span class="tab-sub">Slovin dan Lemeshow</span></span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="prompt">
+            <span class="tab-ico tab-ico-prompt" aria-hidden="true">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 9h8M8 13h5" /></svg>
+            </span>
+            <span class="tab-copy"><span class="tab-label">Bantu Prompt AI</span><span class="tab-sub">Prompt siap salin</span></span>
+          </button>
+        </nav>
 
         <!-- TAB 1: CEK SUMBER & DAFTAR PUSTAKA -->
         <section id="tab-audit" class="tab-panel active" role="tabpanel" aria-label="Cek sumber dan daftar pustaka">
@@ -326,14 +404,17 @@
           <div class="editor-grid">
             <div id="card-body-drop" class="field-card">
               <div class="field-head">
-                <label for="in-body">Isi tulisan (Bab 1 sampai 5)</label>
+                <div class="field-title-group">
+                  <span class="step-chip">Kotak 1</span>
+                  <label for="in-body">Isi tulisan (Bab 1 sampai 5)</label>
+                </div>
                 <span id="count-citations" class="meta-count">0 sumber</span>
               </div>
               <textarea
                 id="in-body"
                 rows="10"
                 data-lenis-prevent
-                placeholder="Tempel tulisan skripsimu di sini. Contoh format yang dikenali: (Santoso, 2022) atau Pratama dkk. (2023)."
+                placeholder="Tempel tulisan skripsimu di sini. Contoh penulisan sumber yang dikenali: (Santoso, 2022) atau Pratama dkk. (2023)."
               ></textarea>
               <div class="editor-subbar">
                 <span id="word-count-body" class="editor-word-meta">0 kata</span>
@@ -343,7 +424,10 @@
 
             <div class="field-card">
               <div class="field-head">
-                <label for="in-bib">Daftar pustaka (satu sumber per baris)</label>
+                <div class="field-title-group">
+                  <span class="step-chip">Kotak 2</span>
+                  <label for="in-bib">Daftar pustaka (satu sumber per baris)</label>
+                </div>
                 <span id="count-bib" class="meta-count">0 daftar</span>
               </div>
               <textarea
@@ -361,8 +445,15 @@
 
           <!-- CALM EMPTY STATE -->
           <div id="audit-empty-state" class="empty-calm-box" aria-live="polite">
-            <p class="empty-calm-title">Tempel tulisan dan daftar pustakamu di atas untuk mulai mengecek</p>
-            <p class="empty-calm-sub">Belum sempat menyalin naskah dari Word? Lihat hasilnya langsung memakai contoh bawaan.</p>
+            <div class="empty-calm-ico" aria-hidden="true">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="m9 14 2 2 4-4" />
+              </svg>
+            </div>
+            <p class="empty-calm-title">Tempel tulisan dan daftar pustakamu di dua kotak di atas</p>
+            <p class="empty-calm-sub">Belum sempat membuka file Word? Klik tombol di bawah untuk langsung mencoba memakai naskah contoh.</p>
             <button type="button" id="btn-empty-load-sample" class="btn btn-primary btn-sm">Lihat contoh dulu</button>
           </div>
 
@@ -390,7 +481,7 @@
                 <span class="stat-detail">Ada di tulisan, belum di daftar</span>
               </button>
 
-              <button type="button" class="stat-cell interactive" data-kpi-filter="issues" aria-label="Saring sumber yang berbeda tahun">
+              <button type="button" class="stat-cell interactive" data-kpi-filter="issues" aria-label="Saring sumber yang perlu diperbaiki">
                 <span class="stat-label">Beda tahun</span>
                 <strong id="out-mismatch-count" class="stat-num-xl">0</strong>
                 <span class="stat-detail">Nama cocok, tahun berbeda</span>
@@ -415,12 +506,12 @@
                 <div class="table-tools-right">
                   <div class="audit-search-wrap">
                     <span class="qa-search-icon" aria-hidden="true">
-                      <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <circle cx="11" cy="11" r="8" />
                         <line x1="21" y1="21" x2="16.65" y2="16.65" />
                       </svg>
                     </span>
-                    <input id="audit-search" class="qa-search-input" type="search" placeholder="Cari nama / tahun" aria-label="Cari penulis atau tahun" />
+                    <input id="audit-search" class="qa-search-input" type="search" placeholder="Cari nama atau tahun" aria-label="Cari penulis atau tahun" />
                   </div>
                   <button type="button" id="btn-copy-audit" class="btn btn-secondary btn-sm">Salin daftar perbaikan</button>
                 </div>
@@ -475,7 +566,10 @@
 
             <div class="composition-block">
               <div class="comp-head">
-                <span class="comp-title">Sebaran tahun daftar pustaka</span>
+                <div>
+                  <span class="comp-title">Sebaran tahun daftar pustaka</span>
+                  <p class="comp-sub">Rapikan urutan A sampai Z dalam satu klik lalu salin kembali ke Word.</p>
+                </div>
                 <div class="comp-actions">
                   <button type="button" id="btn-apply-sorted-bib" class="btn btn-primary btn-sm">
                     Urutkan A-Z otomatis
@@ -531,13 +625,13 @@
           <div class="calc-shell">
             <div class="calc-inputs">
               <div id="panel-slovin" class="sample-mode-panel">
-                <h2>Rumus Slovin</h2>
+                <h3>Rumus Slovin</h3>
                 <p class="helper-note">
-                  Dipakai kalau jumlah total orang yang diteliti sudah tahu pastinya, misalnya total mahasiswa di satu prodi.
+                  Dipakai kalau jumlah total orang yang diteliti sudah diketahui angkanya, misalnya total mahasiswa aktif di satu program studi.
                 </p>
                 <div class="grid-2">
                   <div class="field">
-                    <label for="slovin-n">Jumlah orang (N)</label>
+                    <label for="slovin-n">Jumlah populasi (N)</label>
                     <div class="unit-field">
                       <input id="slovin-n" type="number" min="1" step="10" value="1250" />
                       <span class="unit-suffix">orang</span>
@@ -562,9 +656,9 @@
               </div>
 
               <div id="panel-lemeshow" class="sample-mode-panel hidden">
-                <h2>Rumus Lemeshow</h2>
+                <h3>Rumus Lemeshow</h3>
                 <p class="helper-note">
-                  Dipakai kalau jumlah total populasinya terlalu banyak atau belum terdata pasti, misalnya pembeli online di sebuah kota.
+                  Dipakai kalau jumlah total populasinya terlalu luas atau belum terdata pasti, misalnya pelanggan belanja online di sebuah kota.
                 </p>
                 <div class="grid-2">
                   <div class="field">
@@ -617,15 +711,15 @@
         <!-- TAB 4: BANTU PROMPT AI -->
         <section id="tab-prompt" class="tab-panel" role="tabpanel" aria-label="Bantu Prompt AI">
           <div class="prompt-intro">
-            <h3>Bingung mau ngetik apa ke ChatGPT atau Claude?</h3>
-            <p>Pilih keperluanmu di bawah, isi topik seadanya, lalu salin kalimat perintah (prompt) yang sudah rapi.</p>
+            <h3>Bingung mau mengetik apa ke ChatGPT atau Claude?</h3>
+            <p>Pilih keperluanmu di bawah, isi topik seadanya, lalu salin kalimat perintah (prompt) yang sudah tersusun rapi.</p>
           </div>
 
           <div class="prompt-grid" role="group" aria-label="Pilih keperluan prompt">
             <button type="button" class="prompt-card active" data-prompt-id="ganti-jurnal">
               <span class="prompt-card-tag">Referensi</span>
               <span class="prompt-card-title">Cari pengganti jurnal lama</span>
-              <span class="prompt-card-desc">Buat kata kunci pencarian dan topik riset terbaru (5 tahun terakhir).</span>
+              <span class="prompt-card-desc">Buat kata kunci pencarian dan sudut pandang riset 5 tahun terakhir.</span>
             </button>
             <button type="button" class="prompt-card" data-prompt-id="rapikan-bahasa">
               <span class="prompt-card-tag">Penulisan</span>
@@ -635,33 +729,36 @@
             <button type="button" class="prompt-card" data-prompt-id="format-daftar">
               <span class="prompt-card-tag">Daftar pustaka</span>
               <span class="prompt-card-title">Rapikan format daftar pustaka</span>
-              <span class="prompt-card-desc">Ubah judul, nama, atau tautan artikel yang berantakan menjadi format APA rapi.</span>
+              <span class="prompt-card-desc">Susun judul, nama, atau tautan artikel menjadi format APA edisi 7.</span>
             </button>
             <button type="button" class="prompt-card" data-prompt-id="ringkas-jurnal">
               <span class="prompt-card-tag">Baca cepat</span>
               <span class="prompt-card-title">Ringkas isi jurnal panjang</span>
-              <span class="prompt-card-desc">Ambil inti tujuan, metode, dan hasil penting biar cepat masuk ke Bab 2.</span>
+              <span class="prompt-card-desc">Ambil inti masalah, metode, dan hasil penting untuk dimasukkan ke Bab 2.</span>
             </button>
             <button type="button" class="prompt-card" data-prompt-id="latihan-sidang">
               <span class="prompt-card-tag">Sidang</span>
               <span class="prompt-card-title">Latihan tanya jawab dosen</span>
-              <span class="prompt-card-desc">Minta contoh pertanyaan penguji beserta kerangka jawaban sesuai judulmu.</span>
+              <span class="prompt-card-desc">Minta simulasi pertanyaan penguji beserta kerangka jawaban tenang.</span>
             </button>
             <button type="button" class="prompt-card" data-prompt-id="kerangka-bab1">
               <span class="prompt-card-tag">Bab 1</span>
               <span class="prompt-card-title">Susun alur latar belakang</span>
-              <span class="prompt-card-desc">Bantu rangkai urutan paragraf Bab 1 dari masalah sampai tujuan riset.</span>
+              <span class="prompt-card-desc">Rangkai urutan paragraf Bab 1 dari fenomena sampai tujuan riset.</span>
             </button>
           </div>
 
           <div class="prompt-builder-shell">
             <div class="field-card">
               <div class="field-head">
-                <label id="prompt-input-label" for="prompt-input">Tulis sumber lama atau topik yang ingin diganti</label>
+                <div class="field-title-group">
+                  <span class="step-chip">Isi topik</span>
+                  <label id="prompt-input-label" for="prompt-input">Tulis sumber lama atau topik yang ingin diganti</label>
+                </div>
               </div>
               <textarea
                 id="prompt-input"
-                rows="5"
+                rows="6"
                 data-lenis-prevent
                 placeholder="Contoh: Siregar (2019) tentang manajemen ritel tradisional, mau cari jurnal pengganti 2022-2026"
               ></textarea>
@@ -670,8 +767,9 @@
             <div class="prompt-output-card">
               <div class="field-head">
                 <span class="prompt-output-label">Prompt siap salin</span>
+                <span class="meta-count">ChatGPT / Claude</span>
               </div>
-              <pre id="prompt-preview" class="mono-block prompt-preview-box"></pre>
+              <pre id="prompt-preview" class="mono-block prompt-preview-box" data-lenis-prevent></pre>
               <div class="prompt-output-actions">
                 <button type="button" id="btn-copy-prompt" class="btn btn-primary">
                   Salin prompt ke ChatGPT / Claude
@@ -684,7 +782,7 @@
       </div>
     </section>
 
-    <!-- ACCENT BLUSH PEACH SPOTLIGHT BAND -->
+    <!-- KIT SIDANG SPOTLIGHT BAND (PEACH) -->
     <section class="pro-spotlight-band">
       <div class="container">
         <div id="pro-kit-section" class="contrast-band" aria-label="Kit Lolos Sidang Skripsi">
@@ -692,44 +790,54 @@
             <div class="band-copy">
               <span class="peach-kicker">Paket lengkap</span>
               <h2 data-word-reveal>Kit lolos sidang skripsi, <em>siap pakai tanpa atur format</em></h2>
-            <p class="band-lead">
-              Paket file siap ketik dan panduan latihan supaya kamu tidak habis waktu mengurus margin Word yang berantakan atau gugup menjawab pertanyaan penguji.
-            </p>
-            <dl class="kit-list">
-              <div>
-                <dt>Template Skripsi Word (.docx)</dt>
-                <dd>Kertas A4, margin 4-4-3-3 cm, format Bab 1 sampai 5, plus halaman Romawi dan angka otomatis.</dd>
-              </div>
-              <div>
-                <dt>Pelacak Revisi Dosen Excel (.xlsx)</dt>
-                <dd>Tabel catatan bimbingan yang otomatis menghitung progres perbaikan sampai siap ACC.</dd>
-              </div>
-              <div>
-                <dt>Buku PDF &amp; 50 Kartu Tanya Jawab Sidang</dt>
-                <dd>Panduan lengkap di HP plus latihan 50 pertanyaan dosen penguji beserta kerangka jawabannya.</dd>
-              </div>
-              <div>
-                <dt>Pembuat Chat WA Dosen &amp; Timer 10 Menit</dt>
-                <dd>Tinggal ketik nama dan pilih situasi untuk chat dosen sopan, plus pengatur waktu presentasi.</dd>
-              </div>
-            </dl>
-          </div>
+              <p class="band-lead">
+                File siap ketik dan alat latihan di HP supaya kamu tidak habis waktu mengurus margin Word atau gugup menjawab pertanyaan penguji.
+              </p>
+              <dl class="kit-list">
+                <div>
+                  <span class="kit-ico kit-ico-word" aria-hidden="true">W</span>
+                  <dt>Template skripsi Word (.docx)</dt>
+                  <dd>A4, margin 4-4-3-3 cm, Bab 1 sampai 5, halaman Romawi dan angka otomatis.</dd>
+                </div>
+                <div>
+                  <span class="kit-ico kit-ico-excel" aria-hidden="true">X</span>
+                  <dt>Pelacak revisi dosen (.xlsx)</dt>
+                  <dd>Tabel Excel yang menghitung progres perbaikan bimbingan sampai siap ACC.</dd>
+                </div>
+                <div>
+                  <span class="kit-ico kit-ico-pdf" aria-hidden="true">50</span>
+                  <dt>E-Book &amp; 50 kartu tanya jawab sidang</dt>
+                  <dd>Latihan pertanyaan penguji beserta kerangka jawaban yang aman dan sopan.</dd>
+                </div>
+                <div>
+                  <span class="kit-ico kit-ico-chat" aria-hidden="true">WA</span>
+                  <dt>Chat WA dosen &amp; timer 10 menit</dt>
+                  <dd>Pesan WhatsApp sopan siap kirim, plus skrip presentasi sidang berwaktu.</dd>
+                </div>
+              </dl>
+            </div>
 
-          <div class="band-action">
-            <div class="price-row">
+            <aside class="band-action" aria-label="Harga Kit Sidang">
               <span class="price-label">Sekali bayar, langsung pakai</span>
-              <strong class="price-amount">Rp 29.000</strong>
-              <span class="price-compare">Harga normal Rp 79.000</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <button type="button" id="btn-beli-kit" class="btn btn-primary btn-block">
-                Beli via QRIS atau e-wallet
-              </button>
-              <a href="pro-kit-akses-7x9k.html" id="btn-open-pro-portal" class="btn btn-ghost btn-block">
-                Buka SitasiCek Pro (Pakai kode akses)
-              </a>
-            </div>
-            <p class="band-note">Setelah bayar lewat QRIS, GoPay, DANA, OVO, atau bank di Lynk.id, akses langsung dikirim otomatis.</p>
+              <div class="price-line">
+                <strong class="price-amount">Rp 29.000</strong>
+                <span class="price-compare">Rp 79.000</span>
+              </div>
+              <ul class="price-includes">
+                <li>Kode akses dikirim otomatis setelah bayar</li>
+                <li>1 kode untuk 1 perangkat pribadi</li>
+                <li>Bayar lewat QRIS, GoPay, DANA, OVO, atau bank</li>
+              </ul>
+              <div class="band-buttons">
+                <button type="button" id="btn-beli-kit" class="btn btn-primary btn-block btn-lg">
+                  Beli Kit Sidang via QRIS
+                </button>
+                <a href="pro-kit-akses-7x9k.html" id="btn-open-pro-portal" class="btn btn-ghost btn-block">
+                  Sudah punya kode? Buka SitasiCek Pro
+                </a>
+              </div>
+              <p class="band-note">Pembayaran aman diproses otomatis lewat Lynk.id.</p>
+            </aside>
           </div>
         </div>
       </div>
@@ -738,35 +846,67 @@
     <!-- FAQ BAND (WARM SAND) -->
     <section class="faq-band" aria-label="Pertanyaan yang sering ditanyakan">
       <div class="container faq-section">
-        <h2 data-word-reveal>Pertanyaan yang <em>sering ditanyakan</em></h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <span class="faq-tag">Format</span>
-          <h3>Penulisan sumber seperti apa yang bisa dibaca alat ini?</h3>
-          <p>Alat ini mengenali format yang umum di kampus Indonesia, seperti (Santoso, 2022), Pratama dkk. (2023), Johnson et al. (2024), lembaga seperti (BPS, 2024), sampai sumber bertingkat (Kotler, 2018 dalam Santoso, 2022).</p>
+        <div class="faq-head">
+          <span class="section-kicker">Bantuan</span>
+          <h2 data-word-reveal>Pertanyaan yang <em>sering ditanyakan</em></h2>
+          <p class="section-lede">Belum ketemu jawabannya? Buka tombol Panduan di bagian atas halaman.</p>
         </div>
-        <div class="faq-item">
-          <span class="faq-tag">Cara tempel</span>
-          <h3>Bagaimana cara menyalin tulisan dari Microsoft Word?</h3>
-          <p>Buka file skripsimu, blok teks Bab 1 sampai Bab 5 lalu salin (Ctrl+C), kemudian klik tombol "Tempel tulisan". Lakukan hal yang sama untuk Daftar Pustaka di kotak sebelah kanan.</p>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>Penulisan sumber seperti apa yang bisa dibaca?</span>
+              <svg class="svg-ico svg-ico-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </summary>
+            <p>Format yang umum di kampus Indonesia, misalnya (Santoso, 2022), Pratama dkk. (2023), Johnson et al. (2024), nama lembaga seperti (BPS, 2024), sampai sumber bertingkat (Kotler, 2018 dalam Santoso, 2022).</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span>Bagaimana cara menyalin tulisan dari Word?</span>
+              <svg class="svg-ico svg-ico-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </summary>
+            <p>Buka file skripsimu, blok teks Bab 1 sampai Bab 5 lalu tekan Ctrl+C. Klik tombol Tempel tulisan di Kotak 1. Lakukan hal yang sama untuk daftar pustaka di Kotak 2 sebelah kanan.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span>Apa bedanya dengan langsung tanya ChatGPT?</span>
+              <svg class="svg-ico svg-ico-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </summary>
+            <p>ChatGPT kadang menebak atau melewatkan nama kalau naskahnya panjang. Di sini pencocokan sumber dihitung pasti satu per satu. Kalau butuh bantuan AI, tab Bantu Prompt AI menyiapkan kalimat perintahnya untukmu.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span>Kenapa dosen minta 80% jurnal dari 5 tahun terakhir?</span>
+              <svg class="svg-ico svg-ico-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </summary>
+            <p>Supaya teori dan temuan penelitian yang kamu pakai masih relevan. Kalau aturan kampusmu berbeda, kamu bebas mengubah angkanya lewat tombol Atur syarat kampus.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span>Setelah beli Kit Sidang, bagaimana cara membukanya?</span>
+              <svg class="svg-ico svg-ico-sm faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </summary>
+            <p>Kode akses dikirim otomatis ke emailmu setelah pembayaran selesai. Klik tombol Buka SitasiCek Pro, tempel kodenya, dan semua file serta alat latihan langsung terbuka di perangkatmu.</p>
+          </details>
         </div>
-        <div class="faq-item">
-          <span class="faq-tag">Bantu AI</span>
-          <h3>Apa bedanya alat ini dengan ChatGPT atau Claude?</h3>
-          <p>ChatGPT kadang menebak isi atau melewatkan nama kalau membaca naskah panjang. Di sini pencocokan sumber dihitung pasti kata per kata, dan tersedia tab "Bantu Prompt AI" kalau kamu ingin minta bantuan ChatGPT tanpa bingung merangkai kata.</p>
-        </div>
-      </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span class="footer-brand">
-        <img src="assets/icon.svg" alt="" width="20" height="20" style="border-radius:4px;" />
-        SitasiCek
-      </span>
-      <span>Rapikan daftar pustaka, sampel Bab 3, dan prompt skripsi</span>
+      <div class="footer-brand-col">
+        <span class="footer-brand">
+          <img src="assets/icon.svg" alt="" width="22" height="22" />
+          SitasiCek
+        </span>
+        <p>Alat bantu gratis untuk merapikan daftar pustaka, sampel Bab 3, dan prompt skripsi.</p>
+      </div>
+      <nav class="footer-links" aria-label="Tautan bawah">
+        <a href="#tutorial-section">Cara kerja</a>
+        <a href="#workspace">Alat cek</a>
+        <a href="#pro-kit-section">Kit Sidang</a>
+        <a href="pro-kit-akses-7x9k.html">SitasiCek Pro</a>
+      </nav>
     </div>
   </footer>
 
@@ -774,7 +914,7 @@
   <nav class="mobile-bottom-nav" aria-label="Navigasi cepat ponsel">
     <button type="button" class="mbn-btn active" data-mbn-tab="audit">
       <span id="mbn-issue-badge" class="mbn-badge hidden">0</span>
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
         <rect x="9" y="3" width="6" height="4" rx="1" />
         <path d="m9 14 2 2 4-4" />
@@ -782,21 +922,21 @@
       <span>Sumber</span>
     </button>
     <button type="button" class="mbn-btn" data-mbn-tab="usia">
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 3" />
       </svg>
       <span>A-Z</span>
     </button>
     <button type="button" class="mbn-btn" data-mbn-tab="sampel">
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <rect x="4" y="2" width="16" height="20" rx="2" />
         <path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2" />
       </svg>
       <span>Sampel</span>
     </button>
     <button type="button" class="mbn-btn" data-mbn-tab="prompt">
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         <path d="M8 9h8M8 13h5" />
       </svg>
@@ -808,7 +948,7 @@
   <div id="guide-modal" class="modal-backdrop hidden" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
     <div class="modal-card guide-modal-card">
       <div class="modal-head">
-        <h3 id="guide-modal-title">Cara menggunakan alat ini</h3>
+        <h3 id="guide-modal-title">Cara menggunakan SitasiCek</h3>
         <button type="button" id="btn-close-guide" class="btn btn-secondary btn-sm">Tutup</button>
       </div>
 
@@ -821,20 +961,20 @@
 
       <div id="g-audit" class="guide-pane active">
         <ol class="guide-ol">
-          <li><strong>Salin isi tulisan (Bab 1 sampai 5)</strong> dari Word atau Google Docs, lalu klik <strong>Tempel tulisan</strong> di kotak kiri (atau unggah file <code>.txt</code>).</li>
-          <li><strong>Salin daftar pustaka</strong> lalu klik <strong>Tempel daftar pustaka</strong> di kotak kanan. Usahakan satu sumber berada di satu baris.</li>
-          <li><strong>Klik angka hasil</strong> untuk menyaring mana sumber yang lupa dimasukkan ke daftar pustaka, mana yang beda tahun, atau tidak terpakai.</li>
+          <li><strong>Salin isi tulisan (Bab 1 sampai 5)</strong> dari Word atau Google Docs, lalu klik <strong>Tempel tulisan</strong> di Kotak 1 (atau unggah file <code>.txt</code>).</li>
+          <li><strong>Salin daftar pustaka</strong> lalu klik <strong>Tempel daftar pustaka</strong> di Kotak 2. Usahakan satu sumber berada di satu baris.</li>
+          <li><strong>Klik kotak angka hasil</strong> untuk menyaring mana sumber yang lupa dimasukkan ke daftar pustaka, mana yang beda tahun, atau tidak dipakai.</li>
           <li>Klik <strong>Prompt AI</strong> di baris yang bermasalah kalau kamu butuh bantuan cepat di ChatGPT atau Claude.</li>
         </ol>
         <div class="guide-callout">
-          <strong>Tips:</strong> Klik tombol <strong>Coba dengan contoh naskah</strong> di bawah kalau mau langsung melihat tampilannya tanpa menyiapkan file dulu.
+          <strong>Tips:</strong> Klik tombol <strong>Coba dengan contoh naskah</strong> di bawah kalau mau langsung melihat hasilnya tanpa menyiapkan file dulu.
         </div>
       </div>
 
       <div id="g-usia" class="guide-pane">
         <ol class="guide-ol">
           <li>Secara bawaan batas usia jurnal adalah 5 tahun terakhir dengan target minimal 80%. Kamu bisa mengubah angkanya lewat tombol <strong>Atur syarat kampus</strong>.</li>
-          <li>Buka tab <strong>Jurnal &amp; A-Z</strong> untuk melihat berapa persen referensi yang masih baru vs yang sudah lewat batas tahun.</li>
+          <li>Buka tab <strong>Jurnal &amp; A-Z</strong> untuk melihat berapa persen referensi yang masih baru dibanding yang sudah lewat batas tahun.</li>
           <li>Klik <strong>Urutkan A-Z otomatis</strong> lalu klik <strong>Salin daftar pustaka</strong> untuk langsung menempel hasil yang sudah rapi ke Word.</li>
         </ol>
       </div>
@@ -870,13 +1010,13 @@
         <button type="button" id="btn-close-modal" class="btn btn-secondary btn-sm">Tutup</button>
       </div>
       <p class="modal-note">
-        Link pembayaran Lynk.id sedang dalam mode pratinjau. Isi link produkmu di <code>SITASICEK_CONFIG</code> pada file <code>app.js</code> agar tombol ini langsung membuka checkout QRIS.
+        Link pembayaran Lynk.id sedang dalam mode pratinjau. Isi link produkmu di <code>SITASICEK_CONFIG</code> pada file <code>app.js</code> agar tombol ini langsung membuka halaman pembayaran QRIS.
       </p>
       <ul class="modal-list">
         <li>File Microsoft Word (.docx) skripsi siap ketik ber-margin 4-4-3-3</li>
-        <li>File Microsoft Excel (.xlsx) tracker revisi dengan rumus otomatis</li>
+        <li>File Microsoft Excel (.xlsx) pelacak revisi dengan rumus otomatis</li>
         <li>E-Book PDF lengkap 50 tanya jawab sidang dan panduan teknis</li>
-        <li>Akses Portal HP: Pembuat Chat WA Dosen, Mode Kartu Fokus 50 Q&amp;A &amp; Timer Sidang 10 Menit</li>
+        <li>Akses SitasiCek Pro: Pembuat Chat WA Dosen, Mode Kartu Fokus 50 Q&amp;A &amp; Timer Sidang 10 Menit</li>
       </ul>
       <button type="button" id="btn-modal-ok" class="btn btn-primary btn-block">Mengerti</button>
     </div>
